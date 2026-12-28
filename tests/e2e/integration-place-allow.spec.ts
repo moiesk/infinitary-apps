@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { INTEGRATION_APPROVAL_WORDS, INTEGRATION_ASK_WORDS } from "../../src/shared/integrations";
 import { scratchDir } from "../helpers/scratchDirs";
 import { askTitle, pressAllow } from "./allowMenu";
@@ -102,9 +103,7 @@ test("a crewmate's task yes on GitHub covers its later adds and changes in that 
     INTEGRATION_ASK_WORDS.remove("issues/comments/1"),
   );
   // INF-18859's approved plan: the card says why a task with a yes in this project still asks.
-  await expect(removalBody.locator("[data-inf-ask-asks]")).toHaveText(
-    "Your yes to this task did not cover this request.",
-  );
+  await expect(removalBody.locator("[data-inf-ask-asks]")).toHaveText(m.allowWhyOtherRequest());
   await expect(removalBody.locator("[data-inf-ask-still]")).toHaveText(
     `${INTEGRATION_ASK_WORDS.stillChanges} ${INTEGRATION_ASK_WORDS.stillScreened}`,
   );
