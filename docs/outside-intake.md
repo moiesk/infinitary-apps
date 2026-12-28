@@ -1595,6 +1595,10 @@ Just before each start it reads GitHub again and starts the version only while a
 - fewer than two other outside versions are running, none of them by the same author;
 - fewer than 20 other outside versions started in the last 24 hours, whoever started them.
 
+A lost run counts for none of these and holds no start and no rerun:
+one GitHub still lists as `queued` whose `updated_at` is more than 24 hours old.
+GitHub can lose a run before giving it a job, and then neither starts it nor lets anyone cancel it, so waiting for its end would never stop.
+
 A version it may not start yet waits for a later look, which needs nothing from anyone.
 A new push needs a new review and a new pass.
 
@@ -1893,6 +1897,7 @@ which opens with "The outside pull request (#N)" ("The outside request first") a
 Its actions are Run its checks (the default), Ask for changes and Not now.
 The maintainer's click on Run its checks is the yes for those runs: the crewmate approves each run waiting on the version the card showed (`POST /repos/{owner}/{repo}/actions/runs/{run_id}/approve`) and nothing else, and a newer push needs a new review and a new card.
 While a run of the project's own batch (a branch named `infinitary-batch/...`), of `main.yml` or of its alpha release (`release.yml`) is queued or in progress,
+and is no lost run ("Check starts"),
 the crewmate watches that run with `read_workflow` and approves only once it ends,
 so those checks still finish first.
 It then waits for the runs: once every check passed it shows a merge card with `asks_first`; a check that fails because of the change sends the pull request back to its author ("Check starts"), and the crewmate reports that and stops.
@@ -2225,6 +2230,9 @@ It checks each draft:
 - **A rerun**: the write is `POST /repos/{owner}/{repo}/actions/runs/{run_id}/rerun-failed-jobs` on a run of `ci`, `contributors` or `docs-site` for the newest version of a pull request from another copy of the project, labeled `accepted` and not `waiting on author`; that run finished with a failed job; the hidden first line of the failed-check note's comment names that version and `waits=main` (`docs/public-ci.md`, "The failed-check note"); and `main`'s newest finished run of `main.yml` that checked something concluded `success` ("What a round reads").
   A rerun answers no outside act, so the one-reply test under every write applies to replies only.
   A batch or alpha run queued or in progress ("The review") is a wait, not a question: the send task watches that run with `read_workflow`, ends its turn, and checks and sends the rerun once the run ends, asking nothing; a rerun still unsent when the watch ends is named in its report, and the next round drafts it again.
+  A lost run is no wait ("Check starts"):
+  one listed as `queued` whose `updated_at` is more than 24 hours old holds no rerun,
+  so the send task reads both fields before it watches a queued run.
 - **A label write**,
   which finishes a hand-over that is owed no reply ("The hand-off"):
   the write adds a label (`POST /repos/{owner}/{repo}/issues/{number}/labels`),
