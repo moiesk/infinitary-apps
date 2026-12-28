@@ -106,11 +106,18 @@ function undeclared(samples: PanelSamples, granted: PluginCapabilities): string[
   ];
 }
 
+/** The samples' own words, one to a line: JSON's escapes would hide a name after a line break and a Windows path. */
+function wordsOf(value: unknown, label = ""): string[] {
+  if (value === null || typeof value !== "object") return [`${label}${String(value)}`];
+  if (Array.isArray(value)) return value.flatMap((one) => wordsOf(one, label));
+  return Object.entries(value).flatMap(([key, one]) => [key, ...wordsOf(one, `${key}: `)]);
+}
+
 /** Whatever in the samples the app knows as the person's, or that looks like someone's real address. */
 async function personal(samples: PanelSamples, host: PanelPreviewHost): Promise<string[]> {
   const login = host.login()?.toLowerCase();
   const held = (await host.held()).filter(({ value }) => value.toLowerCase() !== login);
-  return guardMatches(JSON.stringify(samples), held)
+  return guardMatches(wordsOf(samples).join("\n"), held)
     .filter(({ kind, text }) => kind !== "email address" || !EXAMPLE_EMAIL.test(text))
     .map(({ kind, text }) => SAY.held(text, kind));
 }

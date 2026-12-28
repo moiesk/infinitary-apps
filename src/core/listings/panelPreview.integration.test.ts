@@ -105,6 +105,21 @@ describe("a panel's pictures from made-up answers", () => {
       { store: { note: "Bluebird ledger is late" } },
       "Bluebird ledger",
     ],
+    [
+      "a project's name on a line of its own",
+      { store: { note: "Late:\nBluebird ledger" } },
+      "Bluebird ledger",
+    ],
+    [
+      "a project's name as a key",
+      { store: { counts: { "Bluebird ledger": 2 } } },
+      "Bluebird ledger",
+    ],
+    [
+      "a Windows home folder",
+      { store: { from: "C:\\Users\\mira\\notes.txt" } },
+      "home-folder path",
+    ],
     ["a real email address", { store: { from: "mira@northwind.io" } }, "mira@northwind.io"],
     ["a key", { store: { token: `ghp_${"a1B2c3D4e5F6".repeat(3)}` } }, "a key"],
     [
