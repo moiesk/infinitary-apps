@@ -1,6 +1,7 @@
 import type { Card } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { IN_BROWSER_ATTRIBUTE } from "@shared/platform";
+import { SECRETS_WORDS } from "@shared/secrets";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
@@ -165,6 +166,32 @@ test("a card's yeses are one Allow button whose menu picks which one a press giv
   };
   for (const tag of [...m.CATALOG_LANGUAGES, "en-XA"]) {
     speak(tag);
+    // Whichever yes the button names, every button of the footer stays between the card's edges.
+    for (const [allow, words] of [
+      ["once", m.allowButtonOnce()],
+      ["task", SECRETS_WORDS.task],
+      ["place", m.integrationsAskAlwaysHere()],
+    ] as const) {
+      bridge.push("inf:cards:draft", drafts.elsewhere(card.id, { allow }));
+      await expect
+        .poll(() => chevron().getAttribute("aria-label"), { message: tag })
+        .toContain(words);
+      await stageAtRest();
+      const footer = inShown("[data-card-actions]");
+      const { left, right } = footer.getBoundingClientRect();
+      const { paddingLeft, paddingRight } = getComputedStyle(footer);
+      const past = [...footer.querySelectorAll("button")].filter((button) => {
+        const box = button.getBoundingClientRect();
+        return (
+          box.left < left + Number.parseFloat(paddingLeft) - 1 ||
+          box.right > right - Number.parseFloat(paddingRight) + 1
+        );
+      });
+      expect(
+        past.map((button) => button.textContent),
+        `${tag} ${allow}`,
+      ).toEqual([]);
+    }
     await expect
       .poll(() => chevron().getAttribute("aria-label"))
       .toContain(m.integrationsAskAlwaysHere());

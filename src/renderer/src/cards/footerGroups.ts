@@ -22,6 +22,8 @@ export const FOOTER_GROUP_ROW: CSSProperties = {
  * row wraps, the default never sits alone on a line, so it shares the last
  * one, at its trailing edge, with Chat, or with the choice before it where no
  * Chat is drawn, as on a past card (design skill ResponseCard footer rule).
+ * Where even those two are wider than the card, as at a phone's width in
+ * Russian, the second takes the line below rather than leave the card.
  */
 export function withFooterEnd(buttons: readonly ReactNode[], chat?: ReactNode): ReactNode[] {
   const kept = chat ? 1 : 2;
@@ -34,7 +36,7 @@ export function withFooterEnd(buttons: readonly ReactNode[], chat?: ReactNode): 
       {
         key: "footer-end",
         "data-card-footer-end": "",
-        style: { display: "flex", gap: "var(--space-2)", maxWidth: "100%" },
+        style: FOOTER_GROUP_ROW,
       },
       ...end,
     ),
