@@ -24,7 +24,8 @@ import { ReadExecutor } from "../plugins/reads/executor";
 /**
  * What a panel hears while its preview is drawn (docs/listing-share.md, "A panel's pictures"): the
  * made-up answers alone. This page has no preload, so nothing here could ask the app for a real one, and
- * an ask no sample answers is refused and named, never answered from anywhere else.
+ * an ask no sample answers is named to the crewmate and never answered from anywhere else: a read, an
+ * integration's call and the network are refused, and a stored value reads as one never kept.
  */
 
 type AnyCatalog = ConstructorParameters<typeof ReadExecutor>[1];
@@ -39,18 +40,21 @@ function checkedNames(): AnyCatalog {
   ) as unknown as AnyCatalog;
 }
 
-function sampleStore(entries: Record<string, unknown>) {
+function sampleStore(entries: Record<string, unknown>, missing: Set<string>) {
   const held = new Map(Object.entries(entries) as [string, StoreValue][]);
   // A sample says no time of its own, so each reads as kept when the drawing began.
   const updatedAt = Date.now();
   return async (request: PersonalStoreRequest): Promise<PersonalStoreResponse> => {
     if (request.op === "get") {
       const value = held.get(request.key);
-      return value === undefined ? {} : { value };
+      if (value !== undefined) return { value };
+      missing.add(`stored value ${JSON.stringify(request.key)}`);
+      return {};
     }
     if (request.op === "list") {
       const { prefix = "" } = request;
       const keys = [...held.keys()].filter((key) => key.startsWith(prefix)).sort();
+      if (keys.length === 0) missing.add(`stored values under ${JSON.stringify(prefix)}`);
       return {
         entries: keys.map((key) => ({ key, value: held.get(key) as StoreValue, updatedAt })),
       };
@@ -95,12 +99,15 @@ export function sampleHost(
   return {
     deps: {
       executor,
-      fetch: async () => ({
-        ok: false,
-        // i18n-exempt: read by the panel's code, as a refused fetch's own words are
-        error: { code: "capability_not_granted", message: "a preview reaches no network" },
-      }),
-      store: { request: sampleStore(samples.store), onChange: () => () => {} },
+      fetch: async ({ alias, request }) => {
+        missing.add(`network ${alias} ${request.path}`);
+        return {
+          ok: false,
+          // i18n-exempt: read by the panel's code, as a refused fetch's own words are
+          error: { code: "capability_not_granted", message: "a preview reaches no network" },
+        };
+      },
+      store: { request: sampleStore(samples.store, missing), onChange: () => () => {} },
     },
     actions: [
       ...PANEL_CARD_ACTIONS,

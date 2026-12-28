@@ -14,7 +14,8 @@ import { callWithSignal, crewmateTool } from "../session/tools";
  * with it; `capture_panel` screenshots the panel in both themes at rail
  * width and hands the pictures back. All three are handed only to a
  * crewmate on the personal workspace, whichever backend runs it, except
- * `capture_panel`'s made-up side, which a task with no project gets too: it
+ * `capture_panel`'s made-up side, which on the first mate's own computer a
+ * task with no project gets as well: it
  * draws a copied panel from answers the crewmate wrote, for a share
  * (../listings/panelPreview.ts). Each is
  * one entry of the crewmate tool spec (`../session/tools.ts`), so the
@@ -58,7 +59,7 @@ const CAPTURE_ASKS = {
 export function renderPreviewText(result: PanelPreviewResult): string {
   const unanswered = result.unanswered?.length
     ? [
-        `The panel asked for what the samples do not answer, so it drew that part empty or failed: ${result.unanswered.join("; ")}. Add each to the samples and draw again.`,
+        `The panel asked for what the samples do not answer, so it drew that part empty or failed: ${result.unanswered.join("; ")}. Add each read, stored value and integration call to the samples and draw again; no picture reaches the network.`,
       ]
     : [];
   if (!result.ok) return [`Nothing was saved: ${result.reason}.`, ...unanswered].join("\n");

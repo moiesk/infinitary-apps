@@ -71,8 +71,9 @@ The app draws both from answers the crewmate makes up, so no picture is a captur
    or an email outside the names set aside for examples.
 2. It copies the folder into a scratch folder of the app's own and compiles it there with the installer's checks.
 3. A hidden window draws the compiled panel once in each theme (`src/main/panelPreviewWindow.ts`, `src/renderer/src/panelPreview/`).
-   The window has no preload, so nothing on its page can reach the app; its session refuses every request but the page's own files, and is thrown away with it.
-   Each read, stored value and integration answers from the samples alone, and an ask they do not answer is refused and named to the crewmate.
+   The window has no preload, so nothing on its page can reach the app; its session, kept in memory, refuses every request but the page's own files; every drawing shares it, and it ends with the app.
+   Each read, stored value and integration answers from the samples alone, and an ask they do not answer is named to the crewmate.
+   Such a read or call is refused, as is every use of the network, and such a stored value reads as one never kept.
    Its language is English and its time zone UTC, so neither says anything of the person's.
 4. Each picture is 640 pixels wide, two for each of the 320 the panel is drawn at, and 2,000 tall at most; a taller panel is cut at the bottom.
    A picture past 300 KB is saved in 256 colors, then cut at the bottom until it fits (`src/core/listings/previewPng.ts`).
@@ -82,7 +83,7 @@ The app draws both from answers the crewmate makes up, so no picture is a captur
 The samples file is JSON: `reads` with each read's name and `answer`, `store` with a value for each key, and `integrations` with each call's `name`, `action` and `answer`.
 A read's `args`, or a call's `input`, keeps an entry to that exact ask.
 
-A task in no project on the first mate's computer has this side of `capture_panel`, and so does one on the person's own panels.
+On the first mate's computer, a task in no project has this side of `capture_panel`, and so does one on the person's own panels.
 Where the app opens no window, as on a computer with no screen, the panel is shared without pictures.
 
 ## What stops a share
