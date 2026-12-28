@@ -4,7 +4,6 @@
   "integrationsAheadExample": "Пример запроса",
   "integrationsAheadNeeds": "Для задания нужно",
   "integrationsAheadNote": "Ваше согласие распространяется на отмеченные строки для этой задачи и любой задачи, которая продолжит её работу. Всё остальное по-прежнему требует разрешения.",
-  "integrationsAheadTitle": "Разрешить этой задаче использовать {place}?",
   "integrationsAskAddOrChange": "Добавить или изменить {path}",
   "integrationsAskAlways": "Разрешать всегда",
   "integrationsAskAlwaysHere": "Разрешать всегда здесь",

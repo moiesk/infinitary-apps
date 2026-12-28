@@ -99,6 +99,7 @@
   "allowWhyOnce": "이 작업에 대한 마지막 허용은 “이번만”이었어요.",
   "allowWhyOtherComputer": "이 작업에 대한 허용은 다른 컴퓨터에 적용됐어요.",
   "allowWhyOtherPlace": "이 작업에 대한 허용은 다른 위치에 적용됐어요.",
+  "allowWhyOtherRequest": "이 작업에 대한 허용은 이 요청에 적용되지 않았어요.",
   "allowWhyOtherSecret": "이 작업에 대한 허용은 다른 비밀 정보에 적용됐어요.",
   "allowWhyReplaced": "이 작업을 허용한 뒤 이 비밀 정보가 교체됐어요.",
   "allowWhyReviewed": "자동 검토를 통과하지 못해 물어봐요."

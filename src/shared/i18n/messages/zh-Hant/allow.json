@@ -99,6 +99,7 @@
   "allowWhyOnce": "你上次對此任務的允許是「僅此一次」。",
   "allowWhyOtherComputer": "你對此任務的允許涵蓋的是另一台電腦。",
   "allowWhyOtherPlace": "你對此任務的允許涵蓋的是另一個位置。",
+  "allowWhyOtherRequest": "你對此任務的允許不涵蓋此請求。",
   "allowWhyOtherSecret": "你對此任務的允許涵蓋的是另一個機密。",
   "allowWhyReplaced": "你允許此任務之後，此機密已被替換。",
   "allowWhyReviewed": "自動審查未予通過，因此詢問你。"

@@ -1,5 +1,6 @@
 import { type AllowWhy, dayStart } from "@shared/allowMenu";
-import type { IntegrationAllowance, IntegrationAsk } from "@shared/writeAsk";
+import { placeOf } from "@shared/placeFacts";
+import type { IntegrationAllowance, IntegrationAsk, PlaceFacts } from "@shared/writeAsk";
 import type { ModeKeep } from "../yeses/outsideYeses";
 import type { PastAsks } from "./askStore";
 
@@ -14,6 +15,8 @@ export type EndedYes = "rule" | "changed";
 export function whyActionAsks(facts: {
   connection: string;
   action: string;
+  /** The place the call reaches, where its kind names one. */
+  place?: PlaceFacts;
   mode?: ModeKeep;
   /** The task's allowances of this action, each with how it ended, if it did. */
   allowances: readonly { allowance: IntegrationAllowance; ended?: EndedYes }[];
@@ -23,7 +26,13 @@ export function whyActionAsks(facts: {
 }): AllowWhy {
   const { mode, allowances, past } = facts;
   if (mode) return { reason: "once" in mode ? "ask-first" : "reviewed" };
-  if (allowances.some(({ ended }) => !ended)) return { reason: "other-place" };
+  const live = allowances.filter(({ ended }) => !ended);
+  if (live.length)
+    return {
+      reason: live.every(({ allowance }) => elsewhere(placeOf(allowance), facts.place))
+        ? "other-place"
+        : "other-request",
+    };
   const ended = allowances.at(-1)?.ended;
   if (ended) return { reason: "ended", how: ended };
   const same = (ask: IntegrationAsk) =>
@@ -41,4 +50,12 @@ export function whyActionAsks(facts: {
     asks.some((ask) => same(ask) && (ask.sentAt ?? 0) >= today),
   );
   return { reason: "first", others: others.length };
+}
+
+/** Whether a yes is known to be for another place: not when it covers another kind of request here, nor when either names no place. */
+function elsewhere(yes: PlaceFacts | undefined, call: PlaceFacts | undefined): boolean {
+  if (!yes || !call) return false;
+  return yes.container === undefined && call.container === undefined
+    ? yes.path !== call.path
+    : yes.container !== call.container;
 }

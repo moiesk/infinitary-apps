@@ -4,7 +4,6 @@
   "integrationsAheadExample": "例のリクエスト",
   "integrationsAheadNeeds": "この作業に必要なもの",
   "integrationsAheadNote": "許可は、このタスクとその作業を引き継ぐタスクについて、チェックした行に適用されます。それ以外は引き続き確認します。",
-  "integrationsAheadTitle": "このタスクに {place} の使用を許可しますか？",
   "integrationsAskAddOrChange": "{path} を追加または変更",
   "integrationsAskAlways": "常に許可",
   "integrationsAskAlwaysHere": "ここでは常に許可",

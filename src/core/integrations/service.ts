@@ -485,7 +485,7 @@ export class IntegrationsService {
               : reason,
           ...(standing !== undefined ? { standing } : {}),
           ...(mode ? { mode } : {}),
-          ...this.why(caller, row, spec, mode),
+          ...this.why(caller, row, spec, parsed, mode),
         },
         this.options.asks,
         replaces,
@@ -719,7 +719,7 @@ export class IntegrationsService {
         return {
           call: {
             ...this.asked(caller, row, view.name, spec, parsed, named.words),
-            ...this.why(caller, row, spec),
+            ...this.why(caller, row, spec, parsed),
           },
         };
       },
@@ -1127,14 +1127,17 @@ Do not repeat this call; read ${name} to check what happened first.`
     caller: IntegrationCaller,
     row: Row,
     spec: IntegrationActionSpec,
+    input: unknown,
     mode?: ModeKeep,
   ): { why?: AllowWhy } {
     if (caller.kind !== "task" || this.consent.isReader(caller)) return {};
     const now = (this.options.now ?? Date.now)();
+    const { place } = scopeOf(spec, input);
     return {
       why: whyActionAsks({
         connection: row.ref,
         action: spec.name,
+        ...(place ? { place } : {}),
         ...(mode ? { mode } : {}),
         allowances: this.yeses.taskYesesNow(caller.taskId, row.ref, spec),
         past: this.options.asks?.past?.(caller.taskId, dayStart(now)),

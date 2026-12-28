@@ -4,7 +4,6 @@
   "integrationsAheadExample": "A solicitação de exemplo",
   "integrationsAheadNeeds": "O trabalho precisa de",
   "integrationsAheadNote": "Seu sim cobre as linhas marcadas para esta tarefa e qualquer tarefa que assuma o trabalho dela. Todo o resto continua perguntando.",
-  "integrationsAheadTitle": "Permitir que esta tarefa use {place}?",
   "integrationsAskAddOrChange": "Adicionar ou alterar {path}",
   "integrationsAskAlways": "Sempre permitir",
   "integrationsAskAlwaysHere": "Sempre permitir aqui",

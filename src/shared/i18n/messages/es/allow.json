@@ -111,6 +111,7 @@
   "allowWhyOnce": "Tu último permiso para esta tarea fue «Solo esta vez».",
   "allowWhyOtherComputer": "Tu permiso para esta tarea cubría otra computadora.",
   "allowWhyOtherPlace": "Tu permiso para esta tarea cubría otro lugar.",
+  "allowWhyOtherRequest": "Tu permiso para esta tarea no cubría esta solicitud.",
   "allowWhyOtherSecret": "Tu permiso para esta tarea cubría otro secreto.",
   "allowWhyReplaced": "Este secreto se reemplazó después de tu permiso para esta tarea.",
   "allowWhyReviewed": "La revisión automática no lo aprobó, así que te pregunta."

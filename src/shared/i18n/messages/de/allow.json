@@ -105,6 +105,7 @@
   "allowWhyOnce": "Deine letzte Erlaubnis für diese Aufgabe war „Nur dieses Mal“.",
   "allowWhyOtherComputer": "Deine Erlaubnis für diese Aufgabe galt für einen anderen Computer.",
   "allowWhyOtherPlace": "Deine Erlaubnis für diese Aufgabe galt für einen anderen Ort.",
+  "allowWhyOtherRequest": "Deine Erlaubnis für diese Aufgabe galt nicht für diese Anfrage.",
   "allowWhyOtherSecret": "Deine Erlaubnis für diese Aufgabe galt für ein anderes Geheimnis.",
   "allowWhyReplaced": "Dieses Geheimnis wurde nach deiner Erlaubnis für diese Aufgabe ersetzt.",
   "allowWhyReviewed": "Das automatische Review hat es nicht durchgelassen, daher wirst du gefragt."

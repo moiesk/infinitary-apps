@@ -101,6 +101,10 @@ test("a crewmate's task yes on GitHub covers its later adds and changes in that 
   await expect(removalBody.locator("[data-inf-ask-facts]")).toContainText(
     INTEGRATION_ASK_WORDS.remove("issues/comments/1"),
   );
+  // INF-18859's approved plan: the card says why a task with a yes in this project still asks.
+  await expect(removalBody.locator("[data-inf-ask-asks]")).toHaveText(
+    "Your yes to this task did not cover this request.",
+  );
   await expect(removalBody.locator("[data-inf-ask-still]")).toHaveText(
     `${INTEGRATION_ASK_WORDS.stillChanges} ${INTEGRATION_ASK_WORDS.stillScreened}`,
   );

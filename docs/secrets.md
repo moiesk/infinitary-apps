@@ -887,11 +887,15 @@ the task's first use,
 with how many other tasks of the project the person allowed the same secrets today;
 an earlier yes to this task that was Only this time;
 a secret the task's allowance does not cover;
+a service's request for a secret that allowance covers, since it covers programs alone;
 another computer;
-a secret saved again since the yes;
+a secret replaced since the yes, which the owner notes as the task's allowance loses it (`PastYeses`);
 a secret set to ask every time;
 and an allowance that ended.
-That an earlier yes was Only this time is known until the app restarts, since nothing saves it; after a restart the card says the task has no lasting yes.
+That an earlier yes was Only this time,
+was ended in Settings or lost a replaced secret is known until the app restarts,
+since nothing saves it;
+after a restart the card says “Your earlier yes to this task has ended.”
 
 ### Always allowed
 

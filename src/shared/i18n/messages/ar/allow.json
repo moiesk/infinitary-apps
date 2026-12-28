@@ -129,6 +129,7 @@
   "allowWhyOnce": "كان آخر سماح منك لهذه المهمة «هذه المرة فقط».",
   "allowWhyOtherComputer": "شمل سماحك لهذه المهمة حاسوبًا آخر.",
   "allowWhyOtherPlace": "شمل سماحك لهذه المهمة مكانًا آخر.",
+  "allowWhyOtherRequest": "لم يشمل سماحك لهذه المهمة هذا الطلب.",
   "allowWhyOtherSecret": "شمل سماحك لهذه المهمة سرًا آخر.",
   "allowWhyReplaced": "استُبدل هذا السر بعد سماحك لهذه المهمة.",
   "allowWhyReviewed": "لم تمرره المراجعة التلقائية، لذلك يسألك."

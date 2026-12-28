@@ -420,6 +420,8 @@ describe("Allow for this task on a computer that runs work", () => {
       f.use("other-computer", ["/bin/sh", "check.sh"]),
     );
     expect(other.state).toBe("waiting");
+    // INF-18859's approved plan: the card says why a task with a yes still asks.
+    expect(h.cards.at(-1)?.body).toContain("Your yes to this task covered another computer.");
     const here = await h.settings
       .commandFor({ task: TASK })
       .inject(f.use("here", ["/bin/sh", "check.sh"]));

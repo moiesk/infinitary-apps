@@ -132,6 +132,7 @@ export type AllowWhy =
   | { reason: "once" }
   | { reason: "other-secret" }
   | { reason: "other-place" }
+  | { reason: "other-request" }
   | { reason: "other-computer" }
   | { reason: "replaced" }
   | { reason: "asks-each" }
@@ -151,6 +152,8 @@ export function allowWhySaid(why: AllowWhy): Said {
       return said("allowWhyOtherSecret");
     case "other-place":
       return said("allowWhyOtherPlace");
+    case "other-request":
+      return said("allowWhyOtherRequest");
     case "other-computer":
       return said("allowWhyOtherComputer");
     case "replaced":

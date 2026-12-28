@@ -4,7 +4,6 @@
   "integrationsAheadExample": "Die Beispielanfrage",
   "integrationsAheadNeeds": "Die Aufgabe braucht",
   "integrationsAheadNote": "Dein Ja gilt für die angehakten Zeilen für diese Aufgabe und jede Aufgabe, die ihre Arbeit übernimmt. Alles andere fragt weiterhin.",
-  "integrationsAheadTitle": "Dieser Aufgabe erlauben, {place} zu verwenden?",
   "integrationsAskAddOrChange": "{path} hinzufügen oder ändern",
   "integrationsAskAlways": "Immer erlauben",
   "integrationsAskAlwaysHere": "Hier immer erlauben",

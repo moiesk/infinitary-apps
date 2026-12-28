@@ -1423,7 +1423,6 @@ export const ASK_ROW_WORDS = {
  * kept for the task, never a call run.
  */
 export const AHEAD_CARD_WORDS = {
-  title: (place: string) => m.integrationsAheadTitle({ place }),
   get needs() {
     return m.integrationsAheadNeeds();
   },

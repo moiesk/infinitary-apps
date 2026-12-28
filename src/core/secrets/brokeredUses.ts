@@ -13,6 +13,7 @@ import type { EndState as Ended, UseJournal } from "./journal";
 import type { ReadAccess } from "./readAccess";
 import { intentTask } from "./requesters";
 import type { PreparedUse, UseGone } from "./requests";
+import type { TaskUseSecret } from "./taskUses";
 import { type PreparedSecret, preparedSecret, type SecretVault, type VaultEntry } from "./vault";
 
 export type BrokerUseDescription = {
@@ -74,7 +75,7 @@ export class BrokeredUses {
       standing: () => boolean;
       why: (
         task: string,
-        refs: readonly string[],
+        secrets: readonly TaskUseSecret[],
         evaluation: Evaluation,
         request: string,
       ) => AllowWhy | undefined;
@@ -186,7 +187,7 @@ export class BrokeredUses {
     const task = intentTask(input.id);
     const why =
       task && evaluation.effect === "ask" && !permission && !adapter.handsOver
-        ? this.host.why(task, refs, evaluation, request)
+        ? this.host.why(task, versions, evaluation, request)
         : undefined;
     const kept: KeptBroker = {
       key,

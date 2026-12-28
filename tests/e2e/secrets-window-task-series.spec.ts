@@ -39,6 +39,7 @@ const AIR = "MacBook Air";
 const LABEL = "Release signing key";
 const TASK = { id: "window-task-series", title: "Upload the nightly builds" };
 const OTHER = { id: "window-task-other", title: "Check the nightly upload" };
+const THIRD = { id: "window-task-third", title: "Mirror the nightly builds" };
 
 test("an approving Mac's window allows a task's series of seven runs with one press", {
   tag: MAC_ONLY_TAG,
@@ -184,6 +185,23 @@ test("an approving Mac's window allows a task's series of seven runs with one pr
       expect(await run(OTHER, 8)).toBe("waiting");
       expect(runs()).not.toContain("--run-8");
       expect(await confirmations(win.app)).toBe(windowBefore + 1);
+    });
+
+    // INF-18856's approved plan: a revision that no longer offers the pick goes back to the card's start.
+    await test.step("a pick a revision no longer offers goes back to the start in both windows", async () => {
+      const [there, here] = [shownEntry(win.page), shownEntry(pro.page)];
+      const names = (words: string) =>
+        Promise.all(
+          [there, here].map((card) =>
+            expect(card.getByRole("button", { name: words, exact: true })).toBeVisible(),
+          ),
+        );
+      await allowButton(there, "always");
+      await names(SECRETS_WORDS.always);
+      // A third task's run joins the card, which then offers no Always.
+      expect(await run(THIRD, 9)).toBe("waiting");
+      await names(m.secretsAllowEachTask());
+      expect(runs()).toHaveLength(7);
     });
   } finally {
     await air?.close();

@@ -117,6 +117,7 @@
   "allowWhyOnce": "Vaše poslední povolení pro tento úkol bylo „Jen tentokrát“.",
   "allowWhyOtherComputer": "Vaše povolení pro tento úkol platilo pro jiný počítač.",
   "allowWhyOtherPlace": "Vaše povolení pro tento úkol platilo pro jiné místo.",
+  "allowWhyOtherRequest": "Vaše povolení pro tento úkol se na tento požadavek nevztahovalo.",
   "allowWhyOtherSecret": "Vaše povolení pro tento úkol platilo pro jiný tajný údaj.",
   "allowWhyReplaced": "Tento tajný údaj byl po vašem povolení pro tento úkol nahrazen.",
   "allowWhyReviewed": "Neprošlo to automatickým posouzením, takže se ptá vás."

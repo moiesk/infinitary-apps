@@ -12,10 +12,12 @@ import { CardChoiceUnavailableError } from "./cardActions";
  *
  * Every case up to the bound runs the window's reading of a card
  * (`allowMenu`, `allowButtonWords`) and the home's real press
- * (`CardActions.act`): each set of one to three yeses a card can offer, each
- * of them as the card's start, nothing or any kind picked, offered or not,
- * and between the pick and the press no revision or a revision to each of
- * those sets, pressed from the drawing before it and from the one after it.
+ * (`CardActions.act`): each set of the three kinds once, task and always, with
+ * no dim row, each of them as the card's start, nothing picked, any of the
+ * three or one no card here offers, and between the pick and the press no
+ * revision or a revision to each of those sets, pressed from the drawing
+ * before it and from the one after it. The other six kinds, four yeses at once
+ * and dim rows are outside the bound.
  * What the button should name and what should run come from the tables below.
  */
 

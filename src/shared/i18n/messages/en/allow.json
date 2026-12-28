@@ -105,6 +105,7 @@
   "allowWhyOnce": "Your last yes to this task was Only this time.",
   "allowWhyOtherComputer": "Your yes to this task covered another computer.",
   "allowWhyOtherPlace": "Your yes to this task covered another place.",
+  "allowWhyOtherRequest": "Your yes to this task did not cover this request.",
   "allowWhyOtherSecret": "Your yes to this task covered another secret.",
   "allowWhyReplaced": "This secret was replaced after your yes to this task.",
   "allowWhyReviewed": "The automatic review did not pass it, so it asks you."

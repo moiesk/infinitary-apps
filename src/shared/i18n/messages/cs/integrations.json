@@ -4,7 +4,6 @@
   "integrationsAheadExample": "Ukázkový požadavek",
   "integrationsAheadNeeds": "Práce potřebuje",
   "integrationsAheadNote": "Vaše „ano“ platí pro zaškrtnuté řádky u tohoto úkolu i u každého úkolu, který převezme jeho práci. Vše ostatní dál vyžaduje vaše svolení.",
-  "integrationsAheadTitle": "Povolit tomuto úkolu používat {place}?",
   "integrationsAskAddOrChange": "Přidat nebo změnit {path}",
   "integrationsAskAlways": "Vždy povolit",
   "integrationsAskAlwaysHere": "Vždy povolit tady",

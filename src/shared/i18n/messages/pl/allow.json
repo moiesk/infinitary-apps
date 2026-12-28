@@ -117,6 +117,7 @@
   "allowWhyOnce": "Twoja ostatnia zgoda dla tego zadania to „Tylko tym razem”.",
   "allowWhyOtherComputer": "Twoja zgoda dla tego zadania obejmowała inny komputer.",
   "allowWhyOtherPlace": "Twoja zgoda dla tego zadania obejmowała inne miejsce.",
+  "allowWhyOtherRequest": "Twoja zgoda dla tego zadania nie obejmowała tego żądania.",
   "allowWhyOtherSecret": "Twoja zgoda dla tego zadania obejmowała inny sekret.",
   "allowWhyReplaced": "Ten sekret zastąpiono po twojej zgodzie dla tego zadania.",
   "allowWhyReviewed": "Automatyczna recenzja tego nie przepuściła, więc pyta ciebie."

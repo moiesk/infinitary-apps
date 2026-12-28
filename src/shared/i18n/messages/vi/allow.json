@@ -99,6 +99,7 @@
   "allowWhyOnce": "Lần cho phép gần nhất của bạn cho tác vụ này là “Chỉ lần này”.",
   "allowWhyOtherComputer": "Lần cho phép của bạn cho tác vụ này áp dụng cho máy tính khác.",
   "allowWhyOtherPlace": "Lần cho phép của bạn cho tác vụ này áp dụng cho nơi khác.",
+  "allowWhyOtherRequest": "Lần cho phép của bạn cho tác vụ này không áp dụng cho yêu cầu này.",
   "allowWhyOtherSecret": "Lần cho phép của bạn cho tác vụ này áp dụng cho bí mật khác.",
   "allowWhyReplaced": "Bí mật này đã được thay sau khi bạn cho phép tác vụ này.",
   "allowWhyReviewed": "Rà soát tự động không cho qua, nên hỏi bạn."

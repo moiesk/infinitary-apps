@@ -431,7 +431,8 @@ The check that kept the call gives the reason (`src/core/integrations/whyAsks.ts
 In order:
 the crew's mode is Ask first;
 Automatic review sent it to the captain;
-this task has a yes for this action in another place;
+this task has a yes for this action, in another place,
+or one that does not cover this request, such as a removal in the project whose changes it covers;
 its yes ended,
 by a Settings change or because the action changed;
 its last yes was Only this time;

@@ -266,8 +266,8 @@ export class ProtectedSecrets implements SecretsBackend {
       current: () => this.custodyCurrent(),
       authorizationCurrent: (authorityRevision) => this.authorizationCurrent(authorityRevision),
       standing: () => this.standing(),
-      why: (task, refs, evaluation, request) =>
-        ready ? this.whyAsks(ready, task, refs, evaluation, request) : undefined,
+      why: (task, secrets, evaluation, request) =>
+        ready ? this.whyAsks(ready, task, secrets, evaluation, request) : undefined,
     });
     this.sealing = new RecoverySealing(ready, {
       now: this.now,
@@ -618,14 +618,14 @@ export class ProtectedSecrets implements SecretsBackend {
   private whyAsks(
     ready: Pick<Ready, "journal">,
     task: string,
-    refs: readonly string[],
+    secrets: readonly TaskUseSecret[],
     evaluation: Evaluation,
     request: string,
     computer?: string,
   ): AllowWhy {
     return whySecretAsks({
       task,
-      refs,
+      secrets,
       ...(computer ? { computer } : {}),
       ruled: evaluation.matched.length > 0,
       allowances: this.taskUses,
@@ -741,7 +741,7 @@ export class ProtectedSecrets implements SecretsBackend {
         ? {
             asks: {
               task: asker.task,
-              why: this.whyAsks(ready, asker.task, refs, saved, request, computer?.id),
+              why: this.whyAsks(ready, asker.task, versions, saved, request, computer?.id),
             },
           }
         : {}),
@@ -987,11 +987,12 @@ export class ProtectedSecrets implements SecretsBackend {
     } catch {
       return false;
     }
-    if (script?.asks && !forTask)
-      this.pastYeses.once(
-        script.asks.task,
-        script.secrets.map((one) => one.ref),
-      );
+    const asked = script ?? broker?.description;
+    if (asked?.asks) {
+      const refs = asked.secrets.map((one) => one.ref);
+      if (forTask || shortRead) this.pastYeses.lasting(asked.asks.task, refs);
+      else this.pastYeses.once(asked.asks.task, refs);
+    }
     if (shortRead && broker) {
       if (epoch !== this.readEpoch || this.now() >= expires) return false;
       broker.permission = this.readAccess.grant({
@@ -1087,6 +1088,12 @@ export class ProtectedSecrets implements SecretsBackend {
       if (closed(task, since)) ended = this.taskUses.end({ id }) || ended;
     // A start that could not read them holds none, and must not save that over them.
     if (ended) await this.saveTaskUses();
+  }
+
+  /** Takes a secret being replaced or removed out of every allowance naming it, and remembers whose. */
+  private endReplaced(ref: string): void {
+    this.pastYeses.replaced(this.taskUses.naming(ref), ref);
+    this.taskUses.end({ ref });
   }
 
   /** Saves the allowances held now, retrying what an earlier save could not write; false when custody refused them. */
@@ -1413,7 +1420,7 @@ export class ProtectedSecrets implements SecretsBackend {
       this.materialEpoch += 1;
       this.endReadAccess();
       // Only this secret leaves the allowances naming it; another secret's write, such as a sign-in renewing its token, leaves them.
-      this.taskUses.end({ ref });
+      this.endReplaced(ref);
       return this.secretWrites.write(ref, async () => {
         await this.saveTaskUses();
         const put = { ref, label, value, options, previous };
@@ -1437,7 +1444,7 @@ export class ProtectedSecrets implements SecretsBackend {
         return false;
       this.materialEpoch += 1;
       this.endReadAccess();
-      this.taskUses.end({ ref });
+      this.endReplaced(ref);
       return this.secretWrites.write(ref, async () => {
         await this.saveTaskUses();
         await this.ready?.vault.remove(ref);

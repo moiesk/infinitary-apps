@@ -99,6 +99,7 @@
   "allowWhyOnce": "このタスクへの前回の許可は「今回のみ」でした。",
   "allowWhyOtherComputer": "このタスクへの許可は別のコンピューターが対象でした。",
   "allowWhyOtherPlace": "このタスクへの許可は別の場所が対象でした。",
+  "allowWhyOtherRequest": "このタスクへの許可は、このリクエストを対象としていませんでした。",
   "allowWhyOtherSecret": "このタスクへの許可は別のシークレットが対象でした。",
   "allowWhyReplaced": "このタスクへの許可のあと、このシークレットは置き換えられました。",
   "allowWhyReviewed": "自動レビューを通らなかったため、確認します。"

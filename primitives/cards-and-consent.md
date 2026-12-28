@@ -177,9 +177,9 @@ and an agent's card that sets it is refused.
 - **Older windows and phones** read the same actions as separate buttons, with the body's own lines on their reach; a window that draws the menu hides those lines (`ALLOW_LINES_HIDDEN`).
 
 A merge, an action gate's question, a crewmate's own consent card, a site sign-in and a place's own question keep their buttons: their choices differ in what happens, not in how long one yes lasts.
-[`allowMenu.bounded.test.ts`](../src/core/orchestrator/allowMenu.bounded.test.ts) runs every card of up to three yeses,
-start,
-pick and revision through the real press:
+[`allowMenu.bounded.test.ts`](../src/core/orchestrator/allowMenu.bounded.test.ts) runs every set of the three kinds Only this time, For this task and Always, with no dim row,
+each start,
+pick and revision, through the real press:
 it gives the yes the button names,
 and never one the current card does not offer.
 
