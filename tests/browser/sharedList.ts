@@ -17,6 +17,8 @@ export type SharedList = {
   mine?: string[];
   /** Added at an older version than the list's newest. */
   behind?: string[];
+  /** The pictures the registry records for a panel. */
+  pictures?: Record<string, NonNullable<ListedRow["pictures"]>>;
 };
 
 /**
@@ -47,8 +49,10 @@ export function aboutIn(list: SharedList, id: string): ListedAbout {
 
 function rowIn(list: SharedList, one: Listing): ListedRow {
   const has = (ids: string[] | undefined) => ids?.includes(one.id) ?? false;
+  const pictures = list.pictures?.[one.id];
   return {
     ...listedRow(one),
+    ...(pictures ? { pictures } : {}),
     ...(has(list.added) || has(list.behind) ? { added: true } : {}),
     ...(has(list.blocked) ? { blocked: true } : {}),
     ...(has(list.mine) ? { mine: true } : {}),

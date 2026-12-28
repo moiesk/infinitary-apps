@@ -152,6 +152,7 @@ Yêu cầu này nêu phiên bản danh sách đang có, nên danh sách không �
 Nó không mang theo tài khoản, ID hay số đếm nào, cũng không có gì về bạn, công việc của bạn hay những gì bạn tìm.
 GitHub thấy địa chỉ internet nơi yêu cầu được gửi đi, như mọi trang web khác.
 Khi bạn mở một mục trong danh sách hoặc yêu cầu thêm mục đó, các tệp của nó đến từ kho công khai của tác giả trên GitHub.
+Trong **Cộng đồng**, hình ảnh của một bảng cũng đến từ kho đó khi bạn cuộn tới bảng, và một tệp thứ hai bên cạnh danh sách cho biết hình nào là đúng.
 
 ## Đọc chính tả {#dictation}
 

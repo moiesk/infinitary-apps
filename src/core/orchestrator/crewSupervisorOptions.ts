@@ -1039,7 +1039,13 @@ export type CrewSupervisorOptions = {
    */
   feedback?: { forTask: (taskId: string) => import("../feedback/feedbackCommand").TaskFeedback };
   /** Sharing a panel or runbook (docs/listing-share.md): every crewmate on this Mac with a task channel gets `infinitary-share-axi`. */
-  share?: { forTask: (taskId: string) => import("../listings/shareCommand").TaskShare };
+  share?: {
+    forTask: (taskId: string) => import("../listings/shareCommand").TaskShare;
+    /** Draws a copied panel from made-up answers; undefined where this computer opens no window. */
+    previewPanel?: (
+      taskId: string,
+    ) => NonNullable<import("../session/tools").CrewmateToolDelegate["onPreviewPanel"]> | undefined;
+  };
   /**
    * Each task's registered stops (docs/leftover-programs.md): every crewmate
    * on this Mac with a task channel gets `infinitary-stops-axi`. Absent, none does.

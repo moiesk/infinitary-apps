@@ -1,6 +1,18 @@
-import { appendFileSync, cpSync, mkdirSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  cpSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { previewRefusal } from "../../scripts/registry/inside.mjs";
+import { pngSize } from "../../scripts/registry/pictures.mjs";
+import { openDatabase } from "../../src/core/storage/db";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/tasks";
 import * as m from "../../src/shared/i18n/messages.generated";
 import {
   SHARE_AGREEMENT_FIELD,
@@ -8,10 +20,12 @@ import {
   type ShareItem,
 } from "../../src/shared/listingShare";
 import type { Listing } from "../../src/shared/listings";
+import { PANEL_PREVIEW_THEMES, panelPreviewFile } from "../../src/shared/panelPreviewFiles";
 import { shareWords } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
+
 import { REGISTRY } from "../helpers/shareGitHub";
-import { cardBody } from "./frames";
+import { cardBody, panelBody } from "./frames";
 import { STUB_LOGIN, seedGitHubSignIn } from "./githubStub";
 import { contributionHome } from "./homeFixtures";
 import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
@@ -33,7 +47,8 @@ import { pressKey, runFromSearch } from "./windowKeys";
  * "sharing a panel and a runbook produces the repository, the listing pull
  * request and the live notice; a panel with a server.ts is refused with the
  * plain reason; and a tree holding a planted secret is stopped before the
- * share card"). Share on a Settings row starts the task; its card shows every
+ * share card"; and of the plan for a picture of every shared panel, "sharing
+ * a panel with private data shows none of it in the pictures"). Share on a Settings row starts the task; its card shows every
  * file and the listing; nothing reaches GitHub before the click. GitHub is a
  * stand-in with real git repositories on disk; the models are scripted.
  * Settings, Community's Mine starts the same share, and takes one back
@@ -58,7 +73,12 @@ test.afterEach(async () => {
 
 /** The person's own clock panel and reading runbook, with a sign-in unless the journey is about having none. */
 async function open(
-  options: { signedIn?: boolean; clock?: Record<string, string>; listings?: string } = {},
+  options: {
+    signedIn?: boolean;
+    clock?: Record<string, string>;
+    listings?: string;
+    seed?: (userDataDir: string) => void;
+  } = {},
 ) {
   const userDataDir = scratchDir("infinitary-share-app-");
   const workspace = seedPersonalWorkspace(userDataDir, CLOCK, "tokyo-clock");
@@ -80,6 +100,7 @@ async function open(
       panels: ["reading"],
     }),
   );
+  options.seed?.(userDataDir);
   if (options.signedIn !== false) seedGitHubSignIn(userDataDir);
   const started = await startShareForge(scratchDir("infinitary-share-github-"));
   forge = started;
@@ -96,7 +117,7 @@ async function open(
     prepareHome: contributionHome(started.owners),
   });
   await resizeWindow(launched.app, launched.page, { width: 1280, height: 900 });
-  return { page: launched.page, hub: started.hub };
+  return { page: launched.page, hub: started.hub, userDataDir };
 }
 
 async function openTab(page: Page, name: "Panels" | "Runbooks") {
@@ -111,6 +132,44 @@ const shareButton = (page: Page, { kind, id }: ShareItem) =>
 const panelRow = (page: Page) => page.locator('[data-panels-row="tokyo-clock"]');
 const panelSaid = (page: Page) =>
   page.locator('[data-panels-share="tokyo-clock"] [data-share-said]');
+
+/** Which of the open-work fixture's two swatches a picture of it holds. */
+async function swatches(page: Page, png: Buffer) {
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const pen = canvas.getContext("2d") as CanvasRenderingContext2D;
+    pen.drawImage(image, 0, 0);
+    const { data: pixels } = pen.getImageData(0, 0, canvas.width, canvas.height);
+    const holds = (red: number, green: number, blue: number) => {
+      for (let at = 0; at < pixels.length; at += 4)
+        if (pixels[at] === red && pixels[at + 1] === green && pixels[at + 2] === blue) return true;
+      return false;
+    };
+    return { madeUp: holds(0, 255, 0), own: holds(255, 0, 0) };
+  }, png.toString("base64"));
+}
+
+/** The two pictures a panel's card shows in the open, drawn, each by the file of its theme. */
+async function picturesOn(strip: Locator) {
+  const drawn = strip.locator("[data-inf-share-pictures] img");
+  return Promise.all(
+    (await drawn.all()).map(async (one, at) => {
+      await expect
+        .poll(() => one.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+        .toBeGreaterThan(0);
+      const size = await one.evaluate((img) => {
+        const { naturalWidth: width, naturalHeight: height } = img as HTMLImageElement;
+        return { width, height };
+      });
+      return { path: panelPreviewFile(at === 0 ? "dark" : "light"), ...size };
+    }),
+  );
+}
 
 /** From the click on the card to the live notice, and what GitHub holds at the end. */
 async function publish(
@@ -131,6 +190,7 @@ async function publish(
       all.map((one) => [one.getAttribute("data-inf-share-file") ?? "", one.textContent ?? ""]),
     ),
   );
+  const pictures = await picturesOn(strip);
   if (evidence) await regionShot(card, join(evidence, `share-card-${id}.png`));
 
   const button = page.getByRole("button", { name: shareWords("list"), exact: true });
@@ -150,7 +210,15 @@ async function publish(
   if (!pull) throw new Error("no pull request");
   const listing = hub.accept(pull.number);
   const { commit } = listing.versions.at(-1) as Listing["versions"][number];
-  expect(hub.files(`${STUB_LOGIN}/${id}`, commit)).toEqual(shown);
+  const {
+    "preview-dark.png": dark,
+    "preview-light.png": light,
+    ...text
+  } = hub.files(`${STUB_LOGIN}/${id}`, commit);
+  expect(text).toEqual(shown);
+  expect([dark, light].filter(Boolean)).toHaveLength(pictures.length);
+  for (const { path, width, height } of pictures)
+    expect(pngSize(hub.file(`${STUB_LOGIN}/${id}`, commit, path))).toEqual({ width, height });
   await expect(shownCard(page, cardTitles.live(name))).toBeVisible({ timeout: 90_000 });
   if (evidence)
     writeFileSync(
@@ -196,12 +264,60 @@ test("Share on a panel's row publishes it on the click and says when it is live"
   await page.keyboard.press("Escape");
   const listing = await publish(page, hub, "Tokyo", "tokyo-clock", "share-from-app");
   expect(listing).toMatchObject({ kind: "panel", author: STUB_LOGIN, license: "MIT" });
+  const { commit = "" } = listing.versions.at(-1) ?? {};
+  for (const theme of PANEL_PREVIEW_THEMES)
+    expect(
+      previewRefusal(hub.file(`${STUB_LOGIN}/tokyo-clock`, commit, panelPreviewFile(theme))),
+    ).toBeUndefined();
   expect(hub.landed).toEqual([
     "POST /user/repos",
     `POST /repos/${REGISTRY}/forks`,
     `POST /repos/${REGISTRY}/pulls`,
     `POST /repos/${REGISTRY}/issues/100/comments`,
   ]);
+});
+
+test("a panel full of the person's own work is shared with pictures that show none of it", async () => {
+  test.setTimeout(180_000);
+  const { page, hub, userDataDir } = await open({
+    seed: (dir) => {
+      seedPersonalWorkspace(dir, "tests/fixtures/panel-cards/open-work", "open-work");
+      const db = openDatabase(dir);
+      try {
+        const tasks = new TaskService({ db, strict: true });
+        for (const [at, title] of ["Private: call the clinic", "Private: the offer"].entries())
+          seedTask(tasks, { id: `own-${at}`, title, status: "queued", startPolicy: "on-request" });
+      } finally {
+        db.close();
+      }
+    },
+  });
+  // The panel as it runs holds the person's own tasks, so a picture of it would be red.
+  await expect(panelBody(page, "open-work").locator("body")).toContainText(
+    "Private: call the clinic",
+  );
+  await openTab(page, "Panels");
+  await pressKey(page.locator('[data-panels-row="open-work"]'), "s");
+  await page.keyboard.press("Escape");
+  const title = cardTitles.ask("Open work");
+  const card = shownCard(page, title);
+  await expect(card).toBeVisible({ timeout: 90_000 });
+  const pictures = await picturesOn(cardBody(page, title).locator("[data-inf-call-share]"));
+  expect(pictures).toHaveLength(PANEL_PREVIEW_THEMES.length);
+  if (evidence) await regionShot(card, join(evidence, "share-card-open-work.png"));
+
+  // Every copy the app keeps of either picture, the ones that would go out among them.
+  const kept = readdirSync(userDataDir, { recursive: true, encoding: "utf8" });
+  for (const theme of PANEL_PREVIEW_THEMES) {
+    const copies = kept.filter((path) => path.endsWith(`open-work/${panelPreviewFile(theme)}`));
+    expect(copies.length).toBeGreaterThan(1);
+    for (const copy of copies)
+      expect(await swatches(page, readFileSync(join(userDataDir, copy)))).toEqual({
+        madeUp: true,
+        own: false,
+      });
+  }
+  expect(hub.asked).toBe(0);
 });
 
 test("Share on a runbook's row publishes it on the click and says when it is live", async () => {

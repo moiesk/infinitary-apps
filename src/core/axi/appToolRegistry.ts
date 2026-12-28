@@ -242,7 +242,7 @@ export const APP_TOOL_COMMANDS = [
   {
     command: PANEL_AXI_COMMAND,
     // i18n-exempt: served to the crew in English
-    description: "Lint, place, and capture live side panels in the personal workspace (home only).",
+    description: "Lint, place, and photograph side panels (home only).",
     // i18n-exempt: served to the crew in English
     verbs: [
       {
@@ -258,7 +258,7 @@ export const APP_TOOL_COMMANDS = [
       {
         verb: "capture",
         tool: "capture_panel",
-        does: "capture live side panels in the personal workspace (home only)",
+        does: "photograph a side panel, live in the personal workspace or drawn from made-up answers for a share (home only)",
       },
     ],
   },

@@ -22,6 +22,11 @@ async function search(
   const view = async () => ({ state, readAt: NOW, listings });
   const lists = communityLists({
     listings: { view, keptView: view, held: async () => listings },
+    pictures: {
+      refresh: async () => {},
+      recorded: async () => () => [],
+      read: async () => null,
+    },
     installer: {
       holdsListed: () => false,
       lookListed: () => Promise.reject(new Error("no look")),

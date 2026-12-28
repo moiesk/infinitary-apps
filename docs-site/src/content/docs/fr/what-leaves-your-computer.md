@@ -152,6 +152,7 @@ La requête indique la version de la liste déjà reçue, pour qu’une liste in
 Elle ne contient ni compte, ni identifiant, ni décompte, et rien sur vous, votre travail ou ce que vous cherchez.
 GitHub voit l’adresse internet d’où elle vient, comme n’importe quel site web.
 Quand vous ouvrez un élément de la liste ou demandez de l’ajouter, ses fichiers viennent du dépôt public de son auteur sur GitHub.
+Dans **Communauté**, l’image d’un panneau vient aussi de ce dépôt quand vous faites défiler jusqu’à lui, et un second fichier à côté de la liste dit quelle image est la bonne.
 
 ## La dictée {#dictation}
 

@@ -892,6 +892,11 @@ export type HostCapabilities = {
    * answers no library.
    */
   readonly frameLib?: { readonly dir: string; readonly pins: FrameLibPins };
+  /**
+   * Draws a shared panel from made-up answers alone, in a hidden window of its own
+   * (docs/listing-share.md, "A panel's pictures"); absent on a host that opens no window.
+   */
+  readonly panelPreviewer?: import("./listings/panelPreview").PanelPreviewer;
   /** A screenshot of a docked panel; absent on a host with no window. */
   readonly capture?: HostPanelCapture;
   /**

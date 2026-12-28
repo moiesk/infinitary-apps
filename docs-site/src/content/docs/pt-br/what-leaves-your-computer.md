@@ -152,6 +152,7 @@ A solicitação informa a versão da lista que já tem, então uma lista sem mud
 Ela não leva conta, ID nem contagem, nem nada sobre você, seu trabalho ou o que você busca.
 O GitHub vê o endereço de internet de onde ela vem, como qualquer site.
 Quando você abre um item da lista ou pede para adicioná-lo, os arquivos vêm do repositório público do autor no GitHub.
+Em **Comunidade**, a imagem de um painel também vem desse repositório quando você rola até ele, e um segundo arquivo ao lado da lista diz qual imagem é a certa.
 
 ## Ditado {#dictation}
 

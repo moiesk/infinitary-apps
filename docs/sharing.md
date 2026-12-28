@@ -191,6 +191,12 @@ That version is of the file, the same for every install that read it.
 GitHub sees the address it comes from; nothing reaches a service of ours, and no switch covers it.
 `src/core/plugins/listingIndex.test.ts` holds the request to that.
 
+Opening Community also asks for `details.json` beside the list,
+with the same headers,
+and for the pictures of the panels scrolled to,
+each a plain GET with the one `User-Agent` to its author's public repository on GitHub's file host.
+Every install sends the same request for a picture, and a kept one is not asked for again (`docs/personal-panels.md`, "A panel's picture").
+
 ### The body, exactly
 
 Each event is one POST to the endpoint's `/api/send`, Umami's event shape, with this body and nothing more (`buildDiagnosticBody`):

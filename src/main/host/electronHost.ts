@@ -71,6 +71,8 @@ function openExternal(url: string): Promise<void> {
 export type ElectronHostOptions = {
   /** The frame realm's library this build made (`HostCapabilities.frameLib`). */
   frameLib?: HostCapabilities["frameLib"];
+  /** Draws a shared panel from made-up answers (`HostCapabilities.panelPreviewer`). */
+  panelPreviewer?: HostCapabilities["panelPreviewer"];
   /** Settle running work before Squirrel replaces and restarts this app. */
   updateRestart?: UpdateRestart;
   /**
@@ -264,6 +266,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
       ...(options.sourceOnOwnData ? { sourceOnOwnData: true } : {}),
     },
     ...(options.frameLib ? { frameLib: options.frameLib } : {}),
+    ...(options.panelPreviewer ? { panelPreviewer: options.panelPreviewer } : {}),
     openExternal,
     temporaryDir: () => app.getPath("temp"),
     processesGone: (hear) => {

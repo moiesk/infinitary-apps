@@ -195,8 +195,8 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   // The whole public list is held in memory and kept on disk; it is one static file GitHub serves.
-  "src/core/plugins/listingIndex.ts": {
-    INDEX_BYTES_CAP: physical(
+  "src/core/plugins/keptPublicFile.ts": {
+    FILE_BYTES_CAP: physical(
       "the read stops past 16 MiB, about forty thousand listings, and counts as out of reach; the last reading is kept, and a list that outgrows it moves to an index in parts",
     ),
   },

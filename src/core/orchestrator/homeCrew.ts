@@ -26,7 +26,7 @@ import type { HomeIntegrations } from "../integrations/homeIntegrations";
 import type { IntegrationsService } from "../integrations/service";
 import { type JobManager, withJobStop } from "../jobs/jobManager";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
-import { type ShareHost, taskShare } from "../listings/shareCommand";
+import { type ShareHost, taskPanelPreview, taskShare } from "../listings/shareCommand";
 import { takeOwnTurn } from "../ownTurns";
 import type { AppPaths } from "../paths";
 import type { HomePersonal } from "../personal/homePersonal";
@@ -658,7 +658,14 @@ export function startHomeCrew({
           ...(feedback
             ? { feedback: { forTask: (taskId: string) => taskFeedback(feedback, taskId) } }
             : {}),
-          ...(share ? { share: { forTask: (taskId: string) => taskShare(share, taskId) } } : {}),
+          ...(share
+            ? {
+                share: {
+                  forTask: (taskId: string) => taskShare(share, taskId),
+                  previewPanel: (taskId: string) => taskPanelPreview(share, taskId),
+                },
+              }
+            : {}),
           load: {
             // A crewmate here stops its own background job with its run cancel.
             forTask: (taskId: string) => withJobStop(loadLine.forTask(taskId), jobs, taskId),

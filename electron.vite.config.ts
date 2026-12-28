@@ -184,7 +184,11 @@ export default defineConfig({
       // only a built window shows this.
       assetsInlineLimit: 0,
       rollupOptions: {
-        input: resolve(__dirname, "src/renderer/index.html"),
+        input: {
+          index: resolve(__dirname, "src/renderer/index.html"),
+          // The hidden page a shared panel's pictures are drawn in (src/main/panelPreviewWindow.ts).
+          "panel-preview": resolve(__dirname, "src/renderer/panel-preview.html"),
+        },
       },
     },
     resolve: {

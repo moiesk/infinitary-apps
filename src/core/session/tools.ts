@@ -606,6 +606,14 @@ export type CrewmateToolDelegate = {
   onPlacePanel?: (input: { id?: string }) => Promise<PanelPlaceResult>;
   onCapturePanel?: (input: { id: string }, signal?: AbortSignal) => Promise<PanelCaptureResult>;
   /**
+   * `capture_panel`'s other side, for a share (docs/listing-share.md, "A panel's pictures"): a copied
+   * panel drawn from made-up answers alone. Handed to a task with no project, on this computer.
+   */
+  onPreviewPanel?: (
+    input: { folder: string; samples: string },
+    signal?: AbortSignal,
+  ) => Promise<import("../listings/panelPreview").PanelPreviewResult>;
+  /**
    * The pair where the project lives (git integration PR 1.2), handed to a
    * crewmate whose task ships a change: offer the branch as a proposed
    * change, and read its checks, through the app's own sign-in.

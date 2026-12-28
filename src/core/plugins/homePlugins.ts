@@ -22,7 +22,8 @@ import {
 import type { Runbooks } from "../runbooks/runbooks";
 import { AddedListings, WITHDRAWN_CONSENT } from "./addedListings";
 import { communityLists } from "./communityLists";
-import { ListingIndex } from "./listingIndex";
+import { LISTINGS_URL, ListingIndex } from "./listingIndex";
+import { ListingPictures, PUBLIC_FILES_URL } from "./listingPictures";
 import { PluginInstaller, readTitle } from "./pluginInstaller";
 import type { PluginRecords } from "./pluginRecords";
 
@@ -103,6 +104,15 @@ export async function startHomePlugins({
     ...(sharing.listUrl ? { url: sharing.listUrl } : {}),
     now: ticker.now,
     read: (listed) => added.read(listed),
+  });
+  const listUrl = sharing.listUrl ?? LISTINGS_URL;
+  const listingPictures = new ListingPictures({
+    dir: paths.listingPicturesDir,
+    // The registry writes both files side by side.
+    detailsUrl: new URL("details.json", listUrl).href,
+    // A stand-in list stands in for the file host too, so an isolated run reaches nobody.
+    filesUrl: sharing.listUrl ? new URL("files/", listUrl).href : PUBLIC_FILES_URL,
+    now: ticker.now,
   });
   // Install by talking (Phase A, A2a): the installer stages a plugin and
   // asks on the host's consent card; the supervisor routes the captain's
@@ -231,6 +241,7 @@ export async function startHomePlugins({
   return {
     listings: communityLists({
       listings,
+      pictures: listingPictures,
       installer: pluginInstaller,
       records: pluginRecords,
       made: sharing.made,

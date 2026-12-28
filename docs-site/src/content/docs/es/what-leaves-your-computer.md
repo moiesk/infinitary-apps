@@ -152,6 +152,7 @@ La solicitud indica la versión de la lista que ya tiene, así que una lista sin
 No lleva cuenta, ID ni recuento, ni nada sobre ti, tu trabajo o lo que buscas.
 GitHub ve la dirección de internet de la que proviene, como cualquier sitio web.
 Cuando abres uno en la lista o pides agregarlo, sus archivos vienen del repositorio público de su autor en GitHub.
+En **Comunidad**, la imagen de un panel también viene de ese repositorio cuando te desplazas hasta él, y un segundo archivo junto a la lista dice cuál es la imagen correcta.
 
 ## Dictado {#dictation}
 

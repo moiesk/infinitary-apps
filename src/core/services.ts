@@ -896,6 +896,7 @@ async function buildServices(
     accountForge: forges.accountForge,
     githubGateway,
     held: feedbackHost.held,
+    drawPreview: host.panelPreviewer,
     now: ticker.now,
   });
   // A call's voice reads the card in front with its picks, so a change to its draft reaches the call too.

@@ -25,6 +25,7 @@ import { LINE } from "./CommunityLists";
 import { refusalWords } from "./communityWords";
 import { crewReachWords } from "./crewReachWords";
 import { useListedStands } from "./ListedStands";
+import { PanelPicture } from "./PanelPicture";
 import { FileButtons, useFileReader } from "./RunbookFiles";
 import { ROW_GAP, SectionLabel } from "./settingRows";
 import type { Community } from "./useCommunity";
@@ -150,6 +151,7 @@ export function CommunityItem({
           <bdi>{row.description}</bdi>
         </p>
       )}
+      {row?.kind === "panel" && !gone && <PanelPicture row={row} whole />}
       <div
         className="fm-item-part"
         data-shared-details={shown?.state ?? "reading"}

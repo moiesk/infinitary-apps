@@ -152,6 +152,7 @@ Die Anfrage nennt die Fassung der Liste, die schon da ist, damit eine unverände
 Sie enthält kein Konto, keine ID und keine Zählung und nichts über dich, deine Arbeit oder das, wonach du suchst.
 GitHub sieht die Internetadresse, von der sie kommt, wie jede Website.
 Wenn du etwas in der Liste öffnest oder hinzufügen lässt, kommen die Dateien aus dem öffentlichen Repository des Autors auf GitHub.
+In **Community** kommt auch das Bild eines Panels aus diesem Repository, sobald du dorthin scrollst, und eine zweite Datei neben der Liste sagt, welches Bild das richtige ist.
 
 ## Diktat {#dictation}
 

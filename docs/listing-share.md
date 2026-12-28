@@ -57,6 +57,34 @@ When that task closes, the window asks for the public list again.
 
 Without a github.com sign-in, `draft`, `withdraw` and a `status` that asks GitHub answer with the card action that opens the sign-in.
 
+## A panel's pictures
+
+Every shared panel carries two pictures of itself, `preview-dark.png` and `preview-light.png`, which Community shows (`docs/personal-panels.md`, "A panel's picture").
+The app draws both from answers the crewmate makes up, so no picture is a capture of the person's own data.
+
+`capture_panel` with `folder` and `samples` makes them (`savePanelPreviews`, `src/core/listings/panelPreview.ts`):
+
+1. It refuses the folder a panel runs from,
+   a samples file that answers what the panel's manifest does not declare,
+   and one holding a personal detail the app knows,
+   a key,
+   or an email outside the names set aside for examples.
+2. It copies the folder into a scratch folder of the app's own and compiles it there with the installer's checks.
+3. A hidden window draws the compiled panel once in each theme (`src/main/panelPreviewWindow.ts`, `src/renderer/src/panelPreview/`).
+   The window has no preload, so nothing on its page can reach the app; its session refuses every request but the page's own files, and is thrown away with it.
+   Each read, stored value and integration answers from the samples alone, and an ask they do not answer is refused and named to the crewmate.
+   Its language is English and its time zone UTC, so neither says anything of the person's.
+4. Each picture is 640 pixels wide, two for each of the 320 the panel is drawn at, and 2,000 tall at most; a taller panel is cut at the bottom.
+   A picture past 300 KB is saved in 256 colors, then cut at the bottom until it fits (`src/core/listings/previewPng.ts`).
+   It holds pixels alone: no color profile, text or date.
+5. Both are held to the registry's own check, then saved in the folder, or neither is.
+
+The samples file is JSON: `reads` with each read's name and `answer`, `store` with a value for each key, and `integrations` with each call's `name`, `action` and `answer`.
+A read's `args`, or a call's `input`, keeps an entry to that exact ask.
+
+A task in no project on the first mate's computer has this side of `capture_panel`, and so does one on the person's own panels.
+Where the app opens no window, as on a computer with no screen, the panel is shared without pictures.
+
 ## What stops a share
 
 `checkShare` (`src/core/listings/shareCheck.ts`) refuses:
@@ -98,6 +126,7 @@ The host draws the share under the crewmate's words (`shareStrip`, `src/core/lis
 
 - the account, and the repository and whether the click makes it;
 - the listing's text, and the public copy of the project the pull request comes from;
+- a panel's two pictures, side by side;
 - every file whole, marked new, changed or unchanged, and the files a version leaves out;
 - any words about the person that become public.
 
@@ -143,12 +172,16 @@ Integration, with GitHub played by `tests/helpers/shareGitHub.ts`: real bare rep
 - `src/core/listings/shareStopped.bounded.integration.test.ts`: every write of a first share stopped before and after it lands, once and twice in a row, then finished.
 - `src/core/listings/shareCommand.integration.test.ts`: what stops a share, the card's strip, the click, following and finishing.
 
+- `src/core/listings/panelPreview.integration.test.ts`: what a panel is drawn from, what is refused before it is drawn, and that both pictures are saved or neither.
+
 Unit:
 
+- `src/core/listings/previewPng.test.ts`: the picture's own colors, size and limits, and that it carries nothing but pixels.
 - `src/core/orchestrator/shareClick.test.ts`: the button, the tick, a press on an older draft, and a share cut by a quit.
 - `src/core/listings/shareFromApp.test.ts`: one task for an item, a take back, the runbook off, an item that is not theirs.
 - `src/core/listings/madeItems.test.ts`: whose a listing is, over every mix of kind, id, author, sign-in and withdrawal, and what the open task was asked for.
 - `src/core/axi/shareCommands.test.ts`: a slow draft's answer, read by the next command.
 
 Journey: `tests/e2e/share-from-app.spec.ts` walks Share on a panel's and a runbook's row to the live notice, and Mine's states, Share and Take back.
+The panel's walk draws its pictures in the real hidden window, while the panel's own data holds a private title no picture may show.
 It also covers a window controlling another computer, asking the first mate, background code and a planted key stopped before any share card, and no sign-in.

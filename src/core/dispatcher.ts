@@ -923,6 +923,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:settings:listings:get": (fresh) => services.listings.view(fresh),
     "inf:settings:listings:find": (ask) => services.listings.find(ask),
     "inf:settings:listings:look": (id) => services.listings.look(id),
+    "inf:settings:listings:picture": (ask) => services.listings.picture(ask),
     "inf:settings:listings:add": (id) => services.listings.add(id),
 
     "inf:cards:seen": (cardId, offerId) => {

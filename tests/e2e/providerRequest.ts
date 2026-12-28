@@ -599,6 +599,15 @@ export function sinceLastAsked(
 }
 
 /**
+ * The words Pi puts over a tool answer's pictures, for `sinceLastAsked`: it
+ * hands them to this kind of model as a user message of its own, which asks
+ * nothing new.
+ */
+export function onlyToolPictures(words: string): boolean {
+  return words.trim() === "Attached image(s) from tool result:";
+}
+
+/**
  * Words made only of the check watch's notices, for `sinceLastAsked`: when
  * the app's own reading of a pushed version comes before the crewmate's, the
  * watch steers its notice into the running turn (docs/forge.md, "The check

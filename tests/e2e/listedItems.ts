@@ -98,12 +98,26 @@ export function expectListedFiles(userDataDir: string, id: string, local: string
     );
 }
 
-/** The public index, as the registry branch serves it, with every request it was sent. */
+/** One picture as the registry's `details.json` records it. */
+const recorded = (theme: "dark" | "light", bytes: Buffer) => ({
+  path: `preview-${theme}.png`,
+  sha256: createHash("sha256").update(bytes).digest("hex"),
+  bytes: bytes.length,
+  width: bytes.readUInt32BE(16),
+  height: bytes.readUInt32BE(20),
+});
+
+/**
+ * The public index, as the registry branch serves it, with every request it was sent. Beside it stand the
+ * registry's `details.json` and, under `files/`, the authors' own files as GitHub's file host serves them.
+ */
 export async function standInIndex(listings: Listing[]) {
   const requests: { method?: string; url?: string; headers: IncomingHttpHeaders }[] = [];
   let served = listings;
   let failing = false;
   let held: Promise<void> | undefined;
+  const items: unknown[] = [];
+  const files = new Map<string, Buffer>();
   const server = createServer(async (request, response) => {
     requests.push({ method: request.method, url: request.url, headers: request.headers });
     await held;
@@ -111,7 +125,14 @@ export async function standInIndex(listings: Listing[]) {
       response.writeHead(503).end();
       return;
     }
-    const body = JSON.stringify({ version: 1, listings: served });
+    if (request.url?.startsWith("/files/")) {
+      const file = files.get(request.url);
+      response.writeHead(file ? 200 : 404).end(file);
+      return;
+    }
+    const body = JSON.stringify(
+      request.url === "/details.json" ? { version: 1, items } : { version: 1, listings: served },
+    );
     // GitHub names each version of the file, and sends none a reader already holds.
     const etag = `"${createHash("sha256").update(body).digest("hex")}"`;
     if (request.headers["if-none-match"] === etag) {
@@ -127,6 +148,24 @@ export async function standInIndex(listings: Listing[]) {
     requests,
     serve: (next: Listing[]) => {
       served = next;
+    },
+    /** Records a panel's pictures; `held` is what its author's repository answers in their place. */
+    draw: (
+      item: Listing,
+      pictures: { dark: Buffer; light: Buffer },
+      held: { dark?: Buffer; light?: Buffer } = pictures,
+    ) => {
+      const commit = item.versions.at(-1)?.commit;
+      items.push({
+        id: item.id,
+        commit,
+        pictures: (["dark", "light"] as const).map((theme) => recorded(theme, pictures[theme])),
+      });
+      const at = `/files/${new URL(item.repository).pathname.slice(1)}/${commit}/${item.folder ? `${item.folder}/` : ""}`;
+      for (const theme of ["dark", "light"] as const) {
+        const file = held[theme];
+        if (file) files.set(`${at}preview-${theme}.png`, file);
+      }
     },
     /** Out of reach, or back. */
     fail: (now: boolean) => {

@@ -152,6 +152,7 @@ The request names the version of the list it already has, so an unchanged list i
 It carries no account, no ID and no count, and nothing about you, your work or what you search for.
 GitHub sees the internet address it comes from, as any website does.
 When you open one in the list or ask to add it, its files come from its author's public repository on GitHub.
+In **Community**, a panel's picture comes from that repository too, as you scroll to it, and a second file beside the list says which picture is the right one.
 
 ## Dictation
 

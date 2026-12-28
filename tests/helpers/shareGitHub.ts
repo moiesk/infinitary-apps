@@ -154,6 +154,11 @@ export class ShareGitHubStandIn {
     );
   }
 
+  /** One file of a commit, byte for byte. */
+  file(fullName: string, at: string, path: string): Buffer {
+    return execFileSync("git", ["cat-file", "blob", `${at}:${path}`], { cwd: this.dir(fullName) });
+  }
+
   /** The registry's workflow accepting a pull request: its listing lands on the registry branch. */
   accept(number: number): Listing {
     const pull = this.pull(number);

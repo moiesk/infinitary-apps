@@ -11,6 +11,104 @@
   inset-inline-start: calc(-1 * var(--space-2));
 }
 
+.fm-shared-rows,
+.fm-shared-tiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fm-shared-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Three across in the settings column, fewer as it narrows. */
+.fm-shared-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(196px, 30%)), 1fr));
+  gap: 12px;
+}
+
+.fm-shared-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: clip;
+}
+
+.fm-shared-tile > .fm-shared-open {
+  flex: 1 1 auto;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--space-2);
+  padding: 0 0 var(--space-3);
+}
+
+.fm-shared-tile .fm-shared-who,
+.fm-shared-tile .fm-shared-line {
+  flex: none;
+  padding-inline: 14px;
+}
+
+.fm-shared-tile-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 14px 14px;
+}
+
+/* A shared panel's picture (PanelPicture.tsx): its top in a tile, whole on its page. */
+.fm-panel-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line-1);
+  background: var(--bg-2);
+  color: var(--fg-3);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.fm-panel-picture > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.fm-panel-picture > bdi {
+  padding: var(--space-3);
+}
+
+.fm-item-picture {
+  width: 320px;
+  max-width: 100%;
+  margin: var(--space-5) 0 0;
+}
+
+.fm-item-picture > .fm-panel-picture {
+  aspect-ratio: auto;
+  border: 1px solid var(--line-1);
+  border-radius: var(--radius-m);
+}
+
+.fm-item-picture > .fm-panel-picture:not(:has(img)) {
+  aspect-ratio: 4 / 3;
+}
+
+.fm-item-picture > figcaption {
+  margin-top: var(--space-2);
+  color: var(--settings-quiet-fg, var(--fg-3));
+  font-size: var(--text-sm);
+}
+
 .fm-shared-row {
   display: flex;
   flex-wrap: wrap;

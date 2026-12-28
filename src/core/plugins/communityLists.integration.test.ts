@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
 import type { ListedFound } from "@shared/listings";
 import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
@@ -10,7 +11,10 @@ import {
   listedHarness,
 } from "../../../tests/helpers/listedAdds";
 import { installSources } from "../../../tests/helpers/pluginInstallerHarness";
+import { pngOf } from "../../../tests/helpers/pngs";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { communityLists } from "./communityLists";
+import { ListingPictures, PUBLIC_FILES_URL } from "./listingPictures";
 import { consentCardId } from "./pluginInstaller";
 
 vi.mock("../utilityQos", async (importOriginal) =>
@@ -31,14 +35,34 @@ async function community(
 ) {
   const desk = authorDesk();
   const h = await listedHarness(desk.dir, { policy: () => policy.now });
+  const DETAILS = "https://registry.test/details.json";
+  const shots: { items: unknown[]; files: Record<string, Buffer>; asked: string[] } = {
+    items: [],
+    files: {},
+    asked: [],
+  };
+  const pictures = new ListingPictures({
+    dir: scratchDir("infinitary-community-pictures-"),
+    detailsUrl: DETAILS,
+    filesUrl: PUBLIC_FILES_URL,
+    now: () => h.state.now,
+    fetchImpl: async (address) => {
+      const url = String(address);
+      if (url === DETAILS) return Response.json({ version: 1, items: shots.items });
+      shots.asked.push(url);
+      const file = shots.files[url];
+      return file ? new Response(new Uint8Array(file)) : new Response("", { status: 404 });
+    },
+  });
   const lists = communityLists({
     listings: h.listings,
+    pictures,
     installer: h.installer,
     records: h.records,
     made,
     policy: () => policy.now,
   });
-  return { desk, h, lists };
+  return { desk, h, lists, shots };
 }
 
 /** How each found row stands, as Find draws it. */
@@ -284,6 +308,57 @@ describe("Community's lists", () => {
       expect((await lists.view(false)).blocked).toEqual([]);
       expect(await lists.look("tokyo-clock")).toMatchObject({ state: "panel" });
       expect(h.state.fetched[0]?.spec).toBe(`${DESK}#${clock}`);
+    } finally {
+      h.personal.dispose();
+    }
+  });
+
+  // The approved plan for a picture of every shared panel: Find and an item's page show the picture
+  // recorded for the listed version. Which bytes are handed over is listingPictures.bounded's.
+  it("gives a panel's row its pictures at the listed version, and a blocked author's none", async () => {
+    const policy = { now: UNMANAGED };
+    const { h, lists, shots } = await community(policy);
+    try {
+      const commit = "a".repeat(40);
+      const dark = pngOf(640, 460, { shade: 1 });
+      const sha256 = createHash("sha256").update(dark).digest("hex");
+      const drawn = { sha256, width: 640, height: 460 };
+      const entry = (id: string, at = commit) => ({
+        id,
+        commit: at,
+        pictures: [{ path: "preview-dark.png", bytes: dark.length, ...drawn }],
+      });
+      h.list(
+        listed("panel", "tokyo-clock", [["1.0.0", commit]]),
+        listed("panel", "newer-clock", [["1.0.0", commit]]),
+      );
+      shots.items = [entry("tokyo-clock"), entry("newer-clock", "b".repeat(40))];
+      const url = `https://raw.githubusercontent.com/ana-r/desk/${commit}/tokyo-clock/preview-dark.png`;
+      shots.files[url] = dark;
+      const shown = async (read?: "newest") =>
+        Object.fromEntries(
+          (await lists.find({ words: "", ...(read ? { read } : {}) })).rows.map((row) => [
+            row.id,
+            row.pictures,
+          ]),
+        );
+      expect(await shown("newest")).toEqual({
+        "tokyo-clock": [{ theme: "dark", ...drawn }],
+        "newer-clock": undefined,
+      });
+      // The list says which picture there is; its bytes are read only when a window comes to draw it.
+      expect(shots.asked).toEqual([]);
+
+      policy.now = installSources(["git:github.com/sam-r"]);
+      expect(await shown()).toEqual({ "tokyo-clock": undefined, "newer-clock": undefined });
+      expect(await lists.picture({ id: "tokyo-clock", sha256 })).toEqual({ png: null });
+      expect(shots.asked).toEqual([]);
+
+      policy.now = UNMANAGED;
+      expect(await lists.picture({ id: "tokyo-clock", sha256 })).toEqual({
+        png: dark.toString("base64"),
+      });
+      expect(shots.asked).toEqual([url]);
     } finally {
       h.personal.dispose();
     }

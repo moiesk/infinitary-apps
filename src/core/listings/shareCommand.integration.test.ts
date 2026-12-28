@@ -212,6 +212,32 @@ describe("the share card and its click", () => {
     expect(hub.asked).toBe(0);
   });
 
+  // The approved plan for a picture of every shared panel: "the Share card shows both pictures beside
+  // every file before anything is public".
+  it("shows a panel's two pictures above its files", async () => {
+    await draft(
+      panel({
+        "preview-dark.png": pngOf(640, 460, { shade: 1 }),
+        "preview-light.png": pngOf(640, 460, { shade: 2 }),
+      }),
+    );
+    const [ask] = asks();
+    if (!ask || !("share" in ask) || !ask.share) throw new Error("nothing was kept");
+    const strip = await shareStrip(ask.share);
+    const above = strip.slice(0, strip.indexOf(m.listingStripFiles()));
+    const shown = [
+      ...above.matchAll(/<figure><img src="([^"]+)"[^>]*><figcaption>([^<]+)<\/figcaption>/g),
+    ];
+    expect(shown.map(([, , theme]) => theme)).toEqual([
+      m.settingsAppearanceThemeDark(),
+      m.settingsAppearanceThemeLight(),
+    ]);
+    const kept = shown.map(([, src]) => src);
+    for (const [at, name] of ["preview-dark.png", "preview-light.png"].entries())
+      expect(strip).toContain(`<img src="${kept[at]}" alt="${name}">`);
+    expect(new Set(kept).size).toBe(2);
+  });
+
   it("is refused once a file no longer holds the bytes that would be published", async () => {
     await draft(panel());
     const [ask] = asks();
