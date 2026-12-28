@@ -56,6 +56,8 @@ import { pressKey, runFromSearch } from "./windowKeys";
  */
 
 const CLOCK = "tests/fixtures/personal-skills/tokyo-clock";
+/** The person's own tasks: the open-work fixture panel draws a title that starts "Private" in red. */
+const OWN_TASKS = ["Private: call the clinic", "Private: the offer"] as const;
 /** Made up, in the shape of a GitHub token. */
 const PLANTED = `ghp_${"a1B2c3D4e5F6".repeat(3)}`;
 const evidence = process.env.INFINITARY_TASK_EVIDENCE_DIR;
@@ -285,7 +287,7 @@ test("a panel full of the person's own work is shared with pictures that show no
       const db = openDatabase(dir);
       try {
         const tasks = new TaskService({ db, strict: true });
-        for (const [at, title] of ["Private: call the clinic", "Private: the offer"].entries())
+        for (const [at, title] of OWN_TASKS.entries())
           seedTask(tasks, { id: `own-${at}`, title, status: "queued", startPolicy: "on-request" });
       } finally {
         db.close();
@@ -293,9 +295,7 @@ test("a panel full of the person's own work is shared with pictures that show no
     },
   });
   // The panel as it runs holds the person's own tasks, so a picture of it would be red.
-  await expect(panelBody(page, "open-work").locator("body")).toContainText(
-    "Private: call the clinic",
-  );
+  await expect(panelBody(page, "open-work").locator("body")).toContainText(OWN_TASKS[0]);
   await openTab(page, "Panels");
   await pressKey(page.locator('[data-panels-row="open-work"]'), "s");
   await page.keyboard.press("Escape");
