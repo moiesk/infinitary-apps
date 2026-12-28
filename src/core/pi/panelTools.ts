@@ -42,9 +42,8 @@ export const PLACE_PANEL_TOOL_DESCRIPTION = [
 ].join(" ");
 
 export const CAPTURE_PANEL_TOOL_DESCRIPTION = [
-  "Screenshot a panel at rail width, dark and light; returns both images and their files.",
-  "`id` is a personal panel as it runs; it must be compiled and its presence rule satisfied.",
-  "`folder` with `samples` draws a copied panel from made-up answers alone and saves the two pictures in it; the share-item skill says how.",
+  "Screenshot a panel, dark and light: a personal one by `id`, compiled and its presence rule met,",
+  "or a copy by `folder` with made-up `samples` (share-item skill).",
 ].join(" ");
 
 /** Which of the two a call asks for, from its parameters. */
