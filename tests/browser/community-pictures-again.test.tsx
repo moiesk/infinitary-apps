@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
-import { shown } from "./devicesTab";
+import { button, shown } from "./devicesTab";
 import { freshHome } from "./freshHome";
 import { panel, picture, recorded, shot, tile } from "./listedPictures";
 import { aboutIn, foundIn, type SharedList } from "./sharedList";
@@ -36,10 +36,12 @@ test("a picture that could not be read is asked for again by Try again, in Find 
   }));
   const asked = (id: string) =>
     bridge.requests("inf:settings:listings:picture").filter(([ask]) => ask.id === id).length;
-  const again = (root: Element) =>
-    [...root.querySelectorAll("button")].find(
-      (one) => one.textContent === m.communityTryAgain(),
-    ) as HTMLButtonElement;
+  /** A press while the list is still being read does nothing. */
+  const again = async (root: Element) => {
+    const one = button(root, m.communityTryAgain());
+    await expect.poll(() => one.disabled).toBe(false);
+    one.click();
+  };
   await openSize();
   await openWindow(bridge);
   useShellStore.setState({ theme: "dark" });
@@ -51,7 +53,7 @@ test("a picture that could not be read is asked for again by Try again, in Find 
   expect(picture(tile("ferry-clock")).dataset.panelPicture).toBe("plain");
 
   reached.add("ferry-clock");
-  again(notice).click();
+  await again(notice);
   await shown('[data-shared-item="ferry-clock"] [data-panel-picture="drawn"]');
   expect(picture(tile("tram-clock")).dataset.panelPicture).toBe("plain");
 
@@ -60,6 +62,6 @@ test("a picture that could not be read is asked for again by Try again, in Find 
   const refused = await shown('[data-community-item="tram-clock"] [data-shared-details="refused"]');
   expect(picture(it).dataset.panelPicture).toBe("plain");
   reached.add("tram-clock");
-  again(refused).click();
+  await again(refused);
   await shown('[data-community-item="tram-clock"] [data-panel-picture="drawn"]');
 });
