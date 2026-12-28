@@ -35,10 +35,10 @@
 - `infinitary-knowledge-axi`: Search and record user-owned knowledge concepts, findings, and saved sources.
   - `infinitary-knowledge-axi search --action <search|get|neighbors|history>`
   - `infinitary-knowledge-axi record --action <publish|revise|assess|relate|retire|retire_many|use> --request-id "<New per write; same only to retry>"`
-- `infinitary-panel-axi`: Lint, place, and capture live side panels in the personal workspace (home only).
+- `infinitary-panel-axi`: Lint, place, and photograph side panels (home only).
   - `infinitary-panel-axi lint`
   - `infinitary-panel-axi place`
-  - `infinitary-panel-axi capture --id "<The extension's directory name>"`
+  - `infinitary-panel-axi capture [--id "<The extension's directory name>"] [--folder "<The full path of a panel's folder that you copied>"] [--samples "<The full path of the JSON file with its made-up answers>"]`
 - `infinitary-app-axi`: List the captain's integrations and run their actions, and read public web pages (an unsafe data reader's own).
   - `infinitary-app-axi integrations`
     List the captain's integrations this task reaches; where projects live is not among them, so read yours with infinitary-forge-axi read. With name, one's actions: effect, rule as it holds for you (allow runs at once, ask waits for the captain's click, never is off, closed saves a file you cannot open whatever the captain sets, which an ordinary task can) and input schema.
@@ -78,10 +78,10 @@
 - `infinitary-knowledge-axi`: Search and record user-owned knowledge concepts, findings, and saved sources.
   - `infinitary-knowledge-axi search --action <search|get|neighbors|history>`
   - `infinitary-knowledge-axi record --action <publish|revise|assess|relate|retire|retire_many|use> --request-id "<New per write; same only to retry>"`
-- `infinitary-panel-axi`: Lint, place, and capture live side panels in the personal workspace (home only).
+- `infinitary-panel-axi`: Lint, place, and photograph side panels (home only).
   - `infinitary-panel-axi lint`
   - `infinitary-panel-axi place`
-  - `infinitary-panel-axi capture --id "<The extension's directory name>"`
+  - `infinitary-panel-axi capture [--id "<The extension's directory name>"] [--folder "<The full path of a panel's folder that you copied>"] [--samples "<The full path of the JSON file with its made-up answers>"]`
 - `infinitary-app-axi`: List the captain's integrations and run their actions, and read public web pages (an unsafe data reader's own).
   - `infinitary-app-axi integrations`
     List the captain's integrations this task reaches; where projects live is not among them, so read yours with infinitary-forge-axi read. With name, one's actions: effect, rule as it holds for you (allow runs at once, ask waits for the captain's click, never is off, closed saves a file you cannot open whatever the captain sets, which an ordinary task can) and input schema.

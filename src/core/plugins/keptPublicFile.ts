@@ -156,13 +156,15 @@ export async function writeWhole(file: string, bytes: string | Uint8Array): Prom
   }
 }
 
+export class AnswerTooBig extends Error {}
+
 /** The answer's bytes, given up on as soon as they pass `cap`. */
 export async function boundedBytes(response: Response, cap: number): Promise<Buffer> {
   const parts: Uint8Array[] = [];
   let bytes = 0;
   for await (const part of response.body ?? []) {
     bytes += part.byteLength;
-    if (bytes > cap) throw new Error("the answer is too big");
+    if (bytes > cap) throw new AnswerTooBig("the answer is too big");
     parts.push(part);
   }
   return Buffer.concat(parts);

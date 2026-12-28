@@ -14,7 +14,7 @@ import {
   panelPreviewFile,
 } from "@shared/panelPreviewFiles";
 import { z } from "zod";
-import { boundedBytes, KeptPublicFile, writeWhole } from "./keptPublicFile";
+import { AnswerTooBig, boundedBytes, KeptPublicFile, writeWhole } from "./keptPublicFile";
 
 /**
  * The pictures of shared panels (docs/personal-panels.md, "A panel's picture"). The registry's
@@ -152,7 +152,7 @@ export class ListingPictures {
       return kept;
     }
     if (this.mismatched.has(which)) return null;
-    let found: Buffer;
+    let found: Buffer | undefined;
     try {
       const response = await this.fetchImpl(this.address(listing, theme), {
         headers: { "User-Agent": "infinitary" },
@@ -162,10 +162,13 @@ export class ListingPictures {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       found = await boundedBytes(response, bytes);
     } catch (error) {
-      console.warn(`[infinitary] the picture of ${listing.id} could not be read:`, error);
-      return null;
+      // A longer file is another file than the one listed, however often it is asked for.
+      if (!(error instanceof AnswerTooBig)) {
+        console.warn(`[infinitary] the picture of ${listing.id} could not be read:`, error);
+        return null;
+      }
     }
-    if (fingerprint(found) !== sha256) {
+    if (!found || fingerprint(found) !== sha256) {
       this.mismatched.add(which);
       console.warn(`[infinitary] the picture of ${listing.id} is not the one the list records`);
       return null;

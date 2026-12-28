@@ -135,21 +135,24 @@ describe("a shared panel's picture", () => {
     expect(handed).toBe(17);
   });
 
-  it("asks once for a picture that is not the one listed, until the list is read again", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
-    const dir = scratchDir("infinitary-listing-pictures-");
-    const { reader, asked } = await home(dir, {
-      recorded: "this version",
-      answer: "the version before's",
-    });
-    await reader.read(clock, sha(RIGHT));
-    await reader.read(clock, sha(RIGHT));
-    expect(asked).toHaveLength(1);
-    await reader.refresh();
-    await reader.read(clock, sha(RIGHT));
-    expect(asked).toHaveLength(2);
-    expect(existsSync(join(dir, `${sha(RIGHT)}.png`))).toBe(false);
-  });
+  it.each(["cut short", "one byte changed", "one byte more"] as const)(
+    "asks once for a picture that is not the one listed (%s), until the list is read again",
+    async (answer) => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      const dir = scratchDir("infinitary-listing-pictures-");
+      const { reader, asked } = await home(dir, {
+        recorded: "this version",
+        answer,
+      });
+      await reader.read(clock, sha(RIGHT));
+      await reader.read(clock, sha(RIGHT));
+      expect(asked).toHaveLength(1);
+      await reader.refresh();
+      await reader.read(clock, sha(RIGHT));
+      expect(asked).toHaveLength(2);
+      expect(existsSync(join(dir, `${sha(RIGHT)}.png`))).toBe(false);
+    },
+  );
 
   it("keeps the pictures used last, within its size", async () => {
     const dir = scratchDir("infinitary-listing-pictures-");
