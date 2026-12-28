@@ -302,8 +302,11 @@ test("a panel full of the person's own work is shared with pictures that show no
   const title = cardTitles.ask("Open work");
   const card = shownCard(page, title);
   await expect(card).toBeVisible({ timeout: 90_000 });
-  const pictures = await picturesOn(cardBody(page, title).locator("[data-inf-call-share]"));
-  expect(pictures).toHaveLength(PANEL_PREVIEW_THEMES.length);
+  const strip = cardBody(page, title).locator("[data-inf-call-share]");
+  await expect(strip.locator("[data-inf-share-pictures] img")).toHaveCount(
+    PANEL_PREVIEW_THEMES.length,
+  );
+  await picturesOn(strip);
   if (evidence) await regionShot(card, join(evidence, "share-card-open-work.png"));
 
   // Every copy the app keeps of either picture, the ones that would go out among them.
