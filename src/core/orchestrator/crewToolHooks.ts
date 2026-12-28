@@ -375,7 +375,9 @@ export class CrewToolHooks {
             ...this.sqlHooks(machine),
             ...this.knowledgeHooks(task, machine),
             ...this.panelToolHooks(task, personal),
-            ...(machine === LOCAL_MACHINE_ID && !record?.repoId ? this.panelPreviewHook(task) : {}),
+            ...(machine === LOCAL_MACHINE_ID && (personal || !record?.repoId)
+              ? this.panelPreviewHook(task)
+              : {}),
           }),
       ...this.forgeToolHooks(task),
       ...(reader ? this.readerIntegrationHooks(task) : this.taskCommandHooks(task, machine)),

@@ -607,7 +607,8 @@ export type CrewmateToolDelegate = {
   onCapturePanel?: (input: { id: string }, signal?: AbortSignal) => Promise<PanelCaptureResult>;
   /**
    * `capture_panel`'s other side, for a share (docs/listing-share.md, "A panel's pictures"): a copied
-   * panel drawn from made-up answers alone. Handed to a task with no project, on this computer.
+   * panel drawn from made-up answers alone. Handed on this computer to a task with no project, and to one
+   * on the personal workspace.
    */
   onPreviewPanel?: (
     input: { folder: string; samples: string },

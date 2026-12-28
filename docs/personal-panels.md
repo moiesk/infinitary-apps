@@ -232,7 +232,15 @@ A panel no task holds goes to the turn that is ending, else to the one live task
 A folder that is not a panel yet and that no live task's tool wrote goes with whichever turn commits first.
 The stamp writes a whole new manifest and renames it over the old one, and a live task's reconcile reads what changed and stamps in the write queue below, so neither a reader nor the turn's `git add` ever takes the manifest empty or partial.
 The other reads of what changed - the lint and place tools, and a reconcile with no live task - can run while the host commits a turn, so they never take git's index lock, which the turn's `git add` and `git commit` need (`docs/forge.md`, "The app's own git").
-Only a live crewmate holds `lint_panel`, `place_panel` and `capture_panel` (`src/core/pi/panelTools.ts`, entries of the crewmate tool spec both runtimes generate from; `CrewmateSpec.onLintPanel` / `onPlacePanel` / `onCapturePanel`, absent on every other workspace): the lint runs the real `pluginLint` over the extension's files and adds the compiler's verdict on the files as they are now; the place puts the working files on the captain's rail ("Placed on the rail", below); the capture asks the host (`HostCapabilities.capture`, Chromium's own screenshot command on a hidden copy of the panel with that copy's token theme set, which draws a fresh frame for the picture without ever showing the copy) for both themes - the draft while there is one, else the docked panel, and it says which - writes the PNGs under `crewmates/<taskId>/captures/`, and returns them as image content beside the paths.
+Only a live crewmate holds `lint_panel`, `place_panel` and `capture_panel` by a panel's `id`.
+They are entries of the crewmate tool spec both runtimes generate from (`src/core/pi/panelTools.ts`; `CrewmateSpec.onLintPanel` / `onPlacePanel` / `onCapturePanel`, absent on every other workspace).
+The lint runs the real `pluginLint` over the extension's files and adds the compiler's verdict on the files as they are now.
+The place puts the working files on the captain's rail ("Placed on the rail", below).
+The capture asks the host for both themes: the draft while there is one, else the docked panel, and it says which.
+It writes the PNGs under `crewmates/<taskId>/captures/` and returns them as image content beside the paths.
+The host's `HostCapabilities.capture` is Chromium's own screenshot command on a hidden copy of the panel with that copy's token theme set, which draws a fresh frame without ever showing the copy.
+The same crewmate, on the first mate's computer, also draws a copied panel from made-up answers with `capture_panel`'s `folder` and `samples`.
+A task with no project does too (`docs/listing-share.md`, "A panel's pictures").
 On Linux and Windows the hidden copy draws offscreen (`webPreferences.offscreen`, at the scale of the display under the window).
 A Wayland session and Windows give a hidden window no frames, so the screenshot command would never answer (outside issues #1111 and #1507).
 X11 takes the same path so the Linux journeys check it, and a Windows-only test photographs a docked panel in both themes (`src/main/host/panelCapture.windows.integration.test.ts`).
@@ -782,6 +790,7 @@ The registry's `details.json`, beside the public list, records each picture's SH
 As a tile comes near view, the window asks for its picture, and the first mate's computer reads it from the author's repository at the listed commit.
 It hands the bytes over only when their SHA-256 is the recorded one, whether they were kept or just read.
 A picture that is not the recorded one is not asked for again until the list is.
+A window asks again for each picture it could not draw once it has read the list again, as Try again does, and an item's page does on its own Try again too.
 Pictures are kept by their fingerprint in `cache/listing-pictures` in the data folder, 64 MB of them at most, the ones used longest ago going first.
 
 A plain tile with the panel's name stands where there is no picture:
