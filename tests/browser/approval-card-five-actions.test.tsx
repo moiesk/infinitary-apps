@@ -1,9 +1,9 @@
 import type { AllowKind } from "@shared/allowMenu";
 import type { Card } from "@shared/cards";
-import { expect, test } from "vitest";
+import { beforeAll, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { CARD_DRAG_MIN, CARD_SIZES } from "../../src/renderer/src/cards/cardGeometry";
-import { fakeBridge } from "./bridge";
+import { type FakeBridge, fakeBridge } from "./bridge";
 import { box, frames, part, shown } from "./cardBodyRoom";
 import { draftStandIn, seededHome, subscribed, untouchedDraft } from "./freshHome";
 import { answerStack, stageAtRest } from "./stack";
@@ -142,21 +142,30 @@ const BUTTONS: [AllowKind, string][] = [
   ["standing", "Allow and make it standing"],
 ];
 
-test("the approval card with Yes, and make it standing draws every label on one line at every width whichever yes its Allow button names, that button beside Chat, as the card without it does", async () => {
+let bridge: FakeBridge;
+let cards: Card[];
+let drafts: ReturnType<typeof draftStandIn>;
+
+beforeAll(async () => {
   const home = subscribed(await seededHome(INPUT));
-  const bridge = fakeBridge(home);
+  bridge = fakeBridge(home);
   answerStack(bridge, home);
-  const cards = home["inf:cards:list"] as Card[];
-  const standing = cards.find((each) => each.actions.length === 5) as Card;
-  const plain = cards.find((each) => each.actions.length === 4) as Card;
-  const drafts = draftStandIn([standing, plain].map(untouchedDraft));
+  cards = home["inf:cards:list"] as Card[];
+  drafts = draftStandIn(cards.map(untouchedDraft));
   await openSize();
   await openWindow(bridge);
+});
 
-  // Section: at the usual width and narrowed by the captain's keyboard, each yes the button can name keeps every label whole.
-  for (const offered of [standing, plain]) {
+// One test a card: both cards' widths and yeses together take most of one test's time limit in CI.
+test.each([
+  { card: "with Yes, and make it standing", yeses: BUTTONS },
+  { card: "without it", yeses: BUTTONS.filter(([kind]) => kind !== "standing") },
+])(
+  "the approval card $card draws every label on one line at every width whichever yes its Allow button names, that button beside Chat",
+  async ({ yeses }) => {
+    // Each yes the button can name, and Not now.
+    const offered = cards.find((each) => each.actions.length === yeses.length + 1) as Card;
     bridge.push("inf:cards", [offered]);
-    const yeses = BUTTONS.slice(0, offered.actions.length - 1);
     const check = async (where: string) => {
       for (const [kind, named] of yeses) {
         bridge.push("inf:cards:draft", drafts.elsewhere(offered.id, { allow: kind }));
@@ -169,6 +178,6 @@ test("the approval card with Yes, and make it standing draws every label on one 
     await check("at the usual width");
     expect(surfaceWidth(), "the card's usual width").toBeCloseTo(CARD_SIZES.wide, 0);
     await atEveryWidth(check);
-  }
-  expect([...new Set(bridge.unanswered)]).toEqual([]);
-});
+    expect([...new Set(bridge.unanswered)]).toEqual([]);
+  },
+);
