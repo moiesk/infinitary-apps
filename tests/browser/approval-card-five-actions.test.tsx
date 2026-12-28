@@ -5,7 +5,7 @@ import { page, userEvent } from "vitest/browser";
 import { CARD_DRAG_MIN, CARD_SIZES } from "../../src/renderer/src/cards/cardGeometry";
 import { fakeBridge } from "./bridge";
 import { box, frames, part, shown } from "./cardBodyRoom";
-import { draftStandIn, seededHome, subscribed } from "./freshHome";
+import { draftStandIn, seededHome, subscribed, untouchedDraft } from "./freshHome";
 import { answerStack, stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
 
@@ -145,11 +145,11 @@ const BUTTONS: [AllowKind, string][] = [
 test("the approval card with Yes, and make it standing draws every label on one line at every width whichever yes its Allow button names, that button beside Chat, as the card without it does", async () => {
   const home = subscribed(await seededHome(INPUT));
   const bridge = fakeBridge(home);
-  const drafts = draftStandIn([]);
   answerStack(bridge, home);
   const cards = home["inf:cards:list"] as Card[];
   const standing = cards.find((each) => each.actions.length === 5) as Card;
   const plain = cards.find((each) => each.actions.length === 4) as Card;
+  const drafts = draftStandIn([standing, plain].map(untouchedDraft));
   await openSize();
   await openWindow(bridge);
 

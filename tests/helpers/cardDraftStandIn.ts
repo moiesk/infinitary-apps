@@ -1,4 +1,13 @@
 import { type CardDraft, type CardDraftChange, emptyDraft } from "@shared/cardDrafts";
+import type { Card } from "@shared/cards";
+
+/**
+ * A card's draft before anyone changed it, naming the card's opening as
+ * `CardDrafts` does: a window ignores a pushed draft that names another.
+ */
+export function untouchedDraft({ id, lifecycleId }: Card): CardDraft {
+  return { ...emptyDraft(id), ...(lifecycleId ? { lifecycle: lifecycleId } : {}) };
+}
 
 /**
  * The first mate's computer's drafts as `CardDrafts` keeps them, for a test

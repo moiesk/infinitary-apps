@@ -8,6 +8,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { canonical, sha256 } from "./custody";
 import { ProtectedSecrets } from "./protected";
 import { SHORT_READ_SECONDS } from "./readAccess";
+import { taskIntent } from "./requesters";
 import { SECRET_REQUEST_LIFETIME_MS } from "./requests";
 import { SecretsSettings } from "./settings";
 
@@ -114,7 +115,12 @@ async function fixture() {
   const service = async (read = false) => {
     const raised = cards.length;
     const receipt = await settings.broker(
-      { id: `store-${++asks}`, reason: "Submit the build", broker: "store", input: { read } },
+      {
+        id: taskIntent(TASK, `store-${++asks}`),
+        reason: "Submit the build",
+        broker: "store",
+        input: { read },
+      },
       TASK,
     );
     expect(receipt.state).toBe("waiting");
@@ -142,7 +148,11 @@ async function fixture() {
       const owner = await settings.ready();
       expect(await owner?.protected.forgetSecret(ref, kept?.version, kept?.revision)).toBe(true);
     },
-    alwaysOff: () => settings.action({ kind: "always-off", ref: KEY }),
+    alwaysOff: async () => {
+      const { question } = await settings.action({ kind: "always-off", ref: KEY });
+      const off = await settings.action({ kind: "answer", pass: question?.confirm.pass ?? "" });
+      expect(off.alwaysAllowed ?? []).toEqual([]);
+    },
     endInSettings: async () => {
       const [kept] = (await settings.view()).allowances ?? [];
       await settings.action({ kind: "end-allowance", id: kept?.id ?? "" });

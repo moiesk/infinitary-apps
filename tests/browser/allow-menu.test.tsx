@@ -4,7 +4,7 @@ import { IN_BROWSER_ATTRIBUTE } from "@shared/platform";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
-import { draftStandIn, seededHome, subscribed } from "./freshHome";
+import { draftStandIn, seededHome, subscribed, untouchedDraft } from "./freshHome";
 import { speak } from "./languageSweep";
 import { bodyDrawn, inCardBody, inShown, stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
@@ -59,7 +59,7 @@ test("a card's yeses are one Allow button whose menu picks which one a press giv
   const listed = home["inf:cards:list"] as Card[];
   const card = listed.find((each) => each.actions.length === 4) as Card;
   const narrowed = listed.find((each) => each.actions.length === 3) as Card;
-  const drafts = draftStandIn([]);
+  const drafts = draftStandIn([untouchedDraft(card)]);
   const bridge = fakeBridge({ ...home, "inf:cards:list": [card] });
   bridge.answer("inf:cards:seen-update", { ok: true });
   bridge.answer("inf:cards:draft", drafts.change);
@@ -139,7 +139,9 @@ test("a card's yeses are one Allow button whose menu picks which one a press giv
   await expectNamed(HERE);
 
   // Section: a revision that no longer offers the pick returns to the card's start.
-  bridge.push("inf:cards", [{ ...narrowed, id: card.id }]);
+  bridge.push("inf:cards", [
+    { ...narrowed, id: card.id, lifecycleId: card.lifecycleId },
+  ]);
   await stageAtRest();
   await expectNamed(ONCE);
   await userEvent.click(chevron());
