@@ -139,9 +139,7 @@ test("a card's yeses are one Allow button whose menu picks which one a press giv
   await expectNamed(HERE);
 
   // Section: a revision that no longer offers the pick returns to the card's start.
-  bridge.push("inf:cards", [
-    { ...narrowed, id: card.id, lifecycleId: card.lifecycleId },
-  ]);
+  bridge.push("inf:cards", [{ ...narrowed, id: card.id, lifecycleId: card.lifecycleId }]);
   await stageAtRest();
   await expectNamed(ONCE);
   await userEvent.click(chevron());
