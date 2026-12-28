@@ -1,6 +1,6 @@
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario } from "../mockProvider";
-import { onlyToolPictures, requestToolNames, sinceLastAsked } from "../providerRequest";
+import { requestToolNames, sinceLastAsked } from "../providerRequest";
 
 /**
  * A crewmate that makes videos (docs/video-generation.md): a commission
@@ -15,8 +15,12 @@ export const VIDEO_CREW_CALLS: readonly VideoArgs[] = [
   { prompt: "The boat reaches the shore", path: "arrival.mp4" },
 ];
 
-/** The crewmate's turn so far. */
-export const videoCrewTurn = (body: string) => sinceLastAsked(body, onlyToolPictures);
+/**
+ * The crewmate's turn so far. Pi hands a tool answer's pictures to this kind
+ * of model as a user message of its own, which asks nothing new.
+ */
+export const videoCrewTurn = (body: string) =>
+  sinceLastAsked(body, (words) => words.trim() === "Attached image(s) from tool result:");
 
 export const videoCrew: Scenario =
   () =>

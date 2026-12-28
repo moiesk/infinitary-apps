@@ -49,6 +49,8 @@ function draw(job: PanelPreviewJob, url: string): Promise<PanelPreviewDrawn> {
   const fill = job.size === "fill";
   const root = document.getElementById("root");
   if (!root) throw new Error("the preview page has no root");
+  // The picture is cut from the page's corner, so a margin would shift the panel out of it.
+  document.body.style.margin = "0";
   root.style.width = `${PANEL_PREVIEW_CSS_WIDTH}px`;
   root.style.height = "auto";
   // A panel is as wide as its rail less the rail's own padding; any narrower leaves a bare strip beside it.

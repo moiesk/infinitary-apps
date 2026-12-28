@@ -140,7 +140,7 @@ const panelRow = (page: Page) => page.locator('[data-panels-row="tokyo-clock"]')
 const panelSaid = (page: Page) =>
   page.locator('[data-panels-share="tokyo-clock"] [data-share-said]');
 
-/** Which of the open-work fixture's two swatches a picture of it holds. */
+/** Which of the open-work fixture's two swatches a picture of it holds, and how far in the made-up ones start. */
 async function swatches(page: Page, png: Buffer) {
   return page.evaluate(async (data) => {
     const image = new Image();
@@ -152,12 +152,14 @@ async function swatches(page: Page, png: Buffer) {
     const pen = canvas.getContext("2d") as CanvasRenderingContext2D;
     pen.drawImage(image, 0, 0);
     const { data: pixels } = pen.getImageData(0, 0, canvas.width, canvas.height);
-    const holds = (red: number, green: number, blue: number) => {
+    const left = (red: number, green: number, blue: number) => {
+      let first: number | null = null;
       for (let at = 0; at < pixels.length; at += 4)
-        if (pixels[at] === red && pixels[at + 1] === green && pixels[at + 2] === blue) return true;
-      return false;
+        if (pixels[at] === red && pixels[at + 1] === green && pixels[at + 2] === blue)
+          first = Math.min(first ?? canvas.width, (at / 4) % canvas.width);
+      return first;
     };
-    return { madeUp: holds(0, 255, 0), own: holds(255, 0, 0) };
+    return { madeUpFrom: left(0, 255, 0), ownFrom: left(255, 0, 0) };
   }, png.toString("base64"));
 }
 
@@ -327,13 +329,14 @@ test("a panel full of the person's own work is shared with pictures that show no
 
   // Every copy the app keeps of either picture, the ones that would go out among them.
   const kept = readdirSync(userDataDir, { recursive: true, encoding: "utf8" });
+  // The panel's own 16 px inside its frame, at two pixels each: it stands in the picture as on the rail.
   for (const theme of PANEL_PREVIEW_THEMES) {
     const copies = kept.filter((path) => path.endsWith(`open-work/${panelPreviewFile(theme)}`));
     expect(copies.length).toBeGreaterThan(1);
     for (const copy of copies)
       expect(await swatches(page, readFileSync(join(userDataDir, copy)))).toEqual({
-        madeUp: true,
-        own: false,
+        madeUpFrom: 32,
+        ownFrom: null,
       });
   }
   expect(hub.asked).toBe(0);
