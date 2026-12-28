@@ -36,7 +36,9 @@ function panelIn(folder: string, change: object = {}): string {
       name: "ana-r",
       version: "1.0.0",
       reads: ["tasks.board"],
-      integrations: [{ integration: "Linear", actions: ["list_issues"] }],
+      integrations: [
+        { integration: "Linear", actions: ["list_issues"], why: "Shows the issues due this week." },
+      ],
       ...change,
     }),
   );
@@ -115,7 +117,7 @@ describe("a panel's pictures from made-up answers", () => {
       { integrations: [{ name: "Slack", action: "search", answer: {} }] },
       "search of Slack",
     ],
-    ["a read with no answer", { reads: [{ read: "tasks.board" }] }, 'needs an "answer"'],
+    ["a read with no answer", { reads: [{ read: "tasks.board" }] }, "reads[0].answer is required"],
   ])("refuses samples holding %s, and draws nothing", async (_what, samples, named) => {
     const { result, drawn } = await preview(samples);
     expect(result).toMatchObject({ ok: false, reason: expect.stringContaining(named) });

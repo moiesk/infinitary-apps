@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import type { ListedPictureAsk, Listing } from "@shared/listings";
+import { LISTED_ROWS, type ListedPictureAsk, type Listing } from "@shared/listings";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useShellStore } from "../../src/renderer/src/app/store";
@@ -121,9 +121,7 @@ test("panels are a grid of their pictures for this theme, and one with none says
 
   // Those far below are asked for only once scrolled to.
   await userEvent.click(page.getByRole("button", { name: "Show all 44 panels", exact: true }));
-  await expect
-    .poll(() => document.querySelectorAll("[data-shared-item]").length)
-    .toBeGreaterThan(20);
+  await expect.poll(() => document.querySelectorAll("[data-shared-item]").length).toBe(LISTED_ROWS);
   const last = [...document.querySelectorAll<HTMLElement>("[data-shared-item]")].at(-1);
   const lastId = last?.dataset.sharedItem;
   expect(asked().map(({ id }) => id)).not.toContain(lastId);

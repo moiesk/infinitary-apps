@@ -19,9 +19,6 @@ export const PANEL_PREVIEW_MAX_CSS_HEIGHT = 1000;
 /** The height given to a panel that fills whatever room its rail leaves. */
 export const PANEL_PREVIEW_FILL_CSS_HEIGHT = 480;
 
-const answered = (entry: object) => Object.hasOwn(entry, "answer");
-// i18n-exempt: read by a crewmate, in English
-const ANSWER = { error: 'needs an "answer"' };
 const SAMPLES_MAX = 200;
 
 /**
@@ -31,27 +28,23 @@ const SAMPLES_MAX = 200;
 export const panelSamplesSchema = z.strictObject({
   reads: z
     .array(
-      z
-        .strictObject({
-          read: z.string().min(1).max(100),
-          args: z.unknown().optional(),
-          answer: z.unknown(),
-        })
-        .refine(answered, ANSWER),
+      z.strictObject({
+        read: z.string().min(1).max(100),
+        args: z.unknown().optional(),
+        answer: z.unknown(),
+      }),
     )
     .max(SAMPLES_MAX)
     .default([]),
   store: z.record(z.string().min(1), z.unknown()).default({}),
   integrations: z
     .array(
-      z
-        .strictObject({
-          name: z.string().min(1).max(200),
-          action: z.string().min(1).max(200),
-          input: z.unknown().optional(),
-          answer: z.unknown(),
-        })
-        .refine(answered, ANSWER),
+      z.strictObject({
+        name: z.string().min(1).max(200),
+        action: z.string().min(1).max(200),
+        input: z.unknown().optional(),
+        answer: z.unknown(),
+      }),
     )
     .max(SAMPLES_MAX)
     .default([]),
