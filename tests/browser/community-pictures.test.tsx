@@ -1,5 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import { LISTED_ROWS, type ListedPictureAsk } from "@shared/listings";
+import { SMALLEST_WINDOW } from "@shared/smallestWindow";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useShellStore } from "../../src/renderer/src/app/store";
@@ -12,9 +13,10 @@ import { openSize, openWindow } from "./window";
 
 /**
  * Shared panels' pictures in Settings, Community (the approved plan for a picture of every shared
- * panel): "panels become a grid of pictures", the window "shows the one for its theme", each is read "as
- * its row comes into view", "the item page shows the whole picture", "a missing, failed or mismatched
- * picture shows a plain tile with the panel's name" and "each picture has words for a screen reader".
+ * panel): "a grid of pictures, three across, fewer in a narrow window", the window "shows the one for
+ * its theme", each is read "as its row comes into view", "the item page shows the whole picture", "a
+ * missing, failed or mismatched picture shows a plain tile with the panel's name" and "each picture has
+ * words for a screen reader".
  * Which bytes a home hands over is src/core/plugins/listingPictures.bounded.integration.test.ts's.
  */
 
@@ -67,11 +69,17 @@ test("panels are a grid of their pictures for this theme, and one with none says
   await userEvent.click(page.getByRole("tab", { name: "Community", exact: true }));
   await shown('[data-shared-item="tokyo-clock"] [data-panel-picture="drawn"]');
 
-  const first = tile("tokyo-clock").getBoundingClientRect();
-  const across = [...document.querySelectorAll("[data-shared-item]")].filter(
-    (one) => one.getBoundingClientRect().top === first.top,
-  );
-  expect(across).toHaveLength(3);
+  const across = () => {
+    const { top } = tile("tokyo-clock").getBoundingClientRect();
+    return [...document.querySelectorAll("[data-shared-item]")].filter(
+      (one) => one.getBoundingClientRect().top === top,
+    ).length;
+  };
+  expect(across()).toBe(3);
+  await page.viewport(SMALLEST_WINDOW.width, SMALLEST_WINDOW.height);
+  await expect.poll(across).toBe(2);
+  await openSize();
+  await expect.poll(across).toBe(3);
   const image = tile("tokyo-clock").querySelector("img") as HTMLImageElement;
   expect(image.alt).toBe(m.communityPictureOf({ name: "Tokyo clock" }));
   await expect.poll(() => image.naturalHeight).toBe(1200);
@@ -99,7 +107,12 @@ test("panels are a grid of their pictures for this theme, and one with none says
   const lastId = last?.dataset.sharedItem;
   expect(asked().map(({ id }) => id)).not.toContain(lastId);
   last?.scrollIntoView();
-  await shown(`[data-shared-item="${lastId}"] [data-panel-picture="drawn"]`);
+  const short = await shown(`[data-shared-item="${lastId}"] [data-panel-picture="drawn"] img`);
+  // One shorter than its tile's space keeps both its sides.
+  expect(short.getBoundingClientRect().width / short.getBoundingClientRect().height).toBeCloseTo(
+    640 / 460,
+    2,
+  );
 
   // The page shows all of it, for the theme the window turns to.
   const door = await shown('[data-shared-item="tokyo-clock"] [data-shared-open]');
