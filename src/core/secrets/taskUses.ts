@@ -105,8 +105,9 @@ export class TaskUses {
   /**
    * Which of the task's allowances comes near a use it does not cover, for the
    * card's Why it asks: the same secrets at a record since replaced, these
-   * exact ones for a use no allowance binds (a service's), other secrets on
-   * that computer, or the same secrets on another one.
+   * exact ones for a run it cannot cover (its computer now runs a build
+   * without in-place runs), other secrets on that computer, or the same
+   * secrets on another one.
    */
   misses(
     task: string,

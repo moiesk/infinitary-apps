@@ -887,7 +887,7 @@ the task's first use,
 with how many other tasks of the project the person allowed the same secrets today;
 an earlier yes to this task that was Only this time;
 a secret the task's allowance does not cover;
-a service's request for a secret that allowance covers, since it covers programs alone;
+a run that allowance names but cannot cover, such as one on a computer that went back to a build without in-place runs;
 another computer;
 a secret replaced since the yes, which the owner notes as the task's allowance loses it (`PastYeses`);
 a secret set to ask every time;

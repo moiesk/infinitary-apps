@@ -266,8 +266,6 @@ export class ProtectedSecrets implements SecretsBackend {
       current: () => this.custodyCurrent(),
       authorizationCurrent: (authorityRevision) => this.authorizationCurrent(authorityRevision),
       standing: () => this.standing(),
-      why: (task, secrets, evaluation, request) =>
-        ready ? this.whyAsks(ready, task, secrets, evaluation, request) : undefined,
     });
     this.sealing = new RecoverySealing(ready, {
       now: this.now,
@@ -987,11 +985,10 @@ export class ProtectedSecrets implements SecretsBackend {
     } catch {
       return false;
     }
-    const asked = script ?? broker?.description;
-    if (asked?.asks) {
-      const refs = asked.secrets.map((one) => one.ref);
-      if (forTask || shortRead) this.pastYeses.lasting(asked.asks.task, refs);
-      else this.pastYeses.once(asked.asks.task, refs);
+    if (script?.asks) {
+      const refs = script.secrets.map((one) => one.ref);
+      if (forTask) this.pastYeses.lasting(script.asks.task, refs);
+      else this.pastYeses.once(script.asks.task, refs);
     }
     if (shortRead && broker) {
       if (epoch !== this.readEpoch || this.now() >= expires) return false;
