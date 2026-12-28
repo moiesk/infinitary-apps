@@ -89,7 +89,8 @@ test("panels are a grid of their pictures for this theme, and one with none says
   const asked = () => bridge.requests("inf:settings:listings:picture").map(([ask]) => ask);
   await openSize();
   await openWindow(bridge);
-  useShellStore.getState().setTheme("dark");
+  // Set, not chosen: a choice is saved, and this home, which answers no save, would turn it back.
+  useShellStore.setState({ theme: "dark" });
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
   await userEvent.click(page.getByRole("tab", { name: "Community", exact: true }));
   await shown('[data-shared-item="tokyo-clock"] [data-panel-picture="drawn"]');
@@ -138,7 +139,7 @@ test("panels are a grid of their pictures for this theme, and one with none says
     1,
   );
   expect(it.querySelector("figcaption")?.textContent).toBe(m.communityPictureMadeUp());
-  useShellStore.getState().setTheme("light");
+  useShellStore.setState({ theme: "light" });
   await expect
     .poll(() => it.querySelector("img")?.getAttribute("src"))
     .toBe(`data:image/png;base64,${pictures["2".repeat(64)]}`);
