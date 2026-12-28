@@ -36,11 +36,10 @@ test("a picture that could not be read is asked for again by Try again, in Find 
   }));
   const asked = (id: string) =>
     bridge.requests("inf:settings:listings:picture").filter(([ask]) => ask.id === id).length;
-  /** A press while the list is still being read does nothing. */
+  /** While the list is still being read, the button says so and a press does nothing. */
   const again = async (root: Element) => {
-    const one = button(root, m.communityTryAgain());
-    await expect.poll(() => one.disabled).toBe(false);
-    one.click();
+    await expect.poll(() => button(root, m.communityTryAgain()).disabled).toBe(false);
+    button(root, m.communityTryAgain()).click();
   };
   await openSize();
   await openWindow(bridge);
