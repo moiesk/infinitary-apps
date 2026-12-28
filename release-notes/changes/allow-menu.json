@@ -9,7 +9,7 @@
       "picture": {
         "dark": "allow-menu-dark.webp",
         "light": "allow-menu-light.webp",
-        "alt": "An approval card for a secret with its Allow for this task button and the open menu above it, listing each yes from the narrowest to the widest"
+        "alt": "An approval card for a secret with its Allow for this task button and the open menu under it, listing each yes from the narrowest to the widest"
       },
       "docsSite": [
         "cards-and-decisions",
