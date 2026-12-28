@@ -9,7 +9,8 @@ type PastYes = "once" | "settings" | "replaced";
  * What the protected owner remembers of a task's newest yes to each secret
  * that neither its journal nor the allowances held now say: that it was for
  * one use, or how a longer one ended. Process-local, so after a restart a card
- * says only that the earlier yes ended.
+ * says only what the journal and the allowances held now show: that the
+ * task's yes covers another secret, or that its earlier yes ended.
  */
 export class PastYeses {
   private readonly held = new Map<string, PastYes>();

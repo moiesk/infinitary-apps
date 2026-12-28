@@ -18,7 +18,7 @@ export const ALLOW_MENU = "allow-menu";
  * Marks a run of a card's body that says how far a yes reaches, beside the
  * lines of an `inf-asks-buttons` list. A window that draws the menu hides
  * both, since its rows and its line above the footer say the same; an older
- * window and a phone, which draw the separate buttons, still show them.
+ * window and the phone apps, which draw the separate buttons, still show them.
  */
 export const ALLOW_LINE = "data-inf-allow-line";
 
@@ -62,7 +62,7 @@ export const allowYesSchema = z.object({
   button: saidSchema,
   /** The sentences above the footer while it is picked: what the yes covers and when it ends. */
   reach: z.array(saidSchema).min(1).max(4),
-  /** The secrets the card's title names, which a phone would otherwise repeat above its buttons. */
+  /** The secrets the card's title names, which the phone apps would otherwise repeat above their buttons. */
   named: z.array(z.string()).optional(),
   /** Set on the card's default yes alone. */
   without: z.array(withheldYesSchema).optional(),

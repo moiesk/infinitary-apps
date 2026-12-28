@@ -22,7 +22,7 @@ type Covers = {
   many: boolean;
   /** The computer that runs work the one program runs on. */
   computer?: string;
-  /** The secrets the title names, which a phone repeats above its buttons otherwise. */
+  /** The secrets the title names, which the phone apps repeat above their buttons otherwise. */
   named?: readonly string[];
   /** Always allow would be offered but for the administrator's policy. */
   alwaysOff: boolean;
