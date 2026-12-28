@@ -10,11 +10,16 @@ import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { previewRefusal } from "../../scripts/registry/inside.mjs";
 import { pngSize } from "../../scripts/registry/pictures.mjs";
+import { STAND_IN_COUNT } from "../../src/core/integrations/providers/standIn";
 import { PersonalStore } from "../../src/core/personal/personalStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import * as m from "../../src/shared/i18n/messages.generated";
+import {
+  INTEGRATION_APPROVAL_WORDS,
+  integrationApprovalTitle,
+} from "../../src/shared/integrations";
 import {
   SHARE_AGREEMENT_FIELD,
   SHARE_AGREEMENT_SENTENCE,
@@ -33,6 +38,7 @@ import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
 import { resizeWindow } from "./layout";
 import { listing as listed, standInIndex } from "./listedItems";
 import { rowMenu } from "./panelRowMenu";
+import { panelStatusMark } from "./panelStatus";
 import { seedPersonalWorkspace } from "./personalFixtures";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
@@ -308,8 +314,24 @@ test("a panel full of the person's own work is shared with pictures that show no
       }
     },
   });
-  // The panel calls its integration once as it opens, which runs unasked only under this rule.
-  await page.evaluate(() => window.infinitary.integrations.rule("stand-in", "count_items", true));
+  // The panel calls its integration as it opens, so the first call asks, and its card would stand before the share's.
+  const place = await page.evaluate(
+    async () =>
+      (await window.infinitary.integrations.list()).integrations.find(({ id }) => id === "stand-in")
+        ?.name ?? "",
+  );
+  const ask = integrationApprovalTitle(STAND_IN_COUNT.label, place);
+  const waiting = panelStatusMark(page, "open-work");
+  await expect(waiting).toBeVisible();
+  await showCard(page, ask);
+  await pressKey(
+    shownCard(page, ask).getByRole("button", {
+      name: INTEGRATION_APPROVAL_WORDS.always,
+      exact: true,
+    }),
+    "Enter",
+  );
+  await expect(waiting).toHaveCount(0);
   await page.reload();
   // The panel as it runs holds the person's own tasks, note and count, so a picture of it would be red.
   const live = panelBody(page, "open-work").locator("body");
