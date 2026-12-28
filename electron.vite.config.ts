@@ -24,7 +24,7 @@ import { PRODUCTION_CSP } from "./src/shared/csp";
 writeCompiledMessages(__dirname);
 
 /**
- * Injects the section 4 CSP as a meta fallback into the built index.html.
+ * Injects the section 4 CSP as a meta fallback into each built page.
  * Build-only: the dev server gets its (HMR-tolerant) policy via
  * onHeadersReceived in main, and a meta here would override it.
  */
