@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { FIRSTMATE_PERSONA } from "../../src/core/pi/piResources";
 import { CostLimitStore } from "../../src/core/storage/costLimitStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
@@ -200,8 +199,9 @@ test("a task past its limit goes on with the yes picked from its card's Allow me
   const userDataDir = scratchDir("infinitary-cost-card-");
   const provider = await startMockProvider({
     scenarios: [costLimitCrew],
+    // The request that sorts the task into a kind quotes its words too, and its cost counts on the task.
     inputTokens: (body) =>
-      body.includes(COST_LIMIT_MARKER) && !body.includes(FIRSTMATE_PERSONA) ? 50_000 : undefined,
+      body.includes(COST_LIMIT_MARKER) && body.includes("You are a crewmate") ? 50_000 : undefined,
   });
   const launched = await launchApp({
     userDataDir,
