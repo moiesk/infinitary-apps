@@ -47,6 +47,14 @@
   padding: 0 0 var(--space-3);
 }
 
+/* The tile clips the ring of the button inside it, so it draws the ring itself, around Add too. */
+.fm-shared-tile > .fm-shared-open:focus-visible {
+  box-shadow: none;
+}
+.fm-shared-tile:has(> .fm-shared-open:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
 .fm-shared-tile .fm-shared-who,
 .fm-shared-tile .fm-shared-line {
   flex: none;
