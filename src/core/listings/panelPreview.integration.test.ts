@@ -15,7 +15,7 @@ vi.mock("../utilityQos", async (importOriginal) =>
 // tests/e2e/share-from-app.spec.ts's; what these hold is all that window is ever handed.
 
 const MADE_UP = { reads: [{ read: "tasks.board", answer: { note: "Water the plants" } }] };
-const HELD: HeldIdentifier[] = [{ kind: "project name", value: "Bluebird ledger" }];
+const HELD: HeldIdentifier[] = [{ kind: "project", value: "Bluebird ledger" }];
 const NAMES = ["preview-dark.png", "preview-light.png"];
 
 let root: string;

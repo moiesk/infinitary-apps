@@ -41,6 +41,8 @@ function checkedNames(): AnyCatalog {
 
 function sampleStore(entries: Record<string, unknown>) {
   const held = new Map(Object.entries(entries) as [string, StoreValue][]);
+  // A sample says no time of its own, so each reads as kept when the drawing began.
+  const updatedAt = Date.now();
   return async (request: PersonalStoreRequest): Promise<PersonalStoreResponse> => {
     if (request.op === "get") {
       const value = held.get(request.key);
@@ -49,7 +51,9 @@ function sampleStore(entries: Record<string, unknown>) {
     if (request.op === "list") {
       const { prefix = "" } = request;
       const keys = [...held.keys()].filter((key) => key.startsWith(prefix)).sort();
-      return { entries: keys.map((key) => ({ key, value: held.get(key) as StoreValue })) };
+      return {
+        entries: keys.map((key) => ({ key, value: held.get(key) as StoreValue, updatedAt })),
+      };
     }
     if (request.op === "set") held.set(request.key, request.value);
     else held.delete(request.key);

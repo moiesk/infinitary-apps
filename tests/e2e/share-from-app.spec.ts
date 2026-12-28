@@ -12,7 +12,7 @@ import { previewRefusal } from "../../scripts/registry/inside.mjs";
 import { pngSize } from "../../scripts/registry/pictures.mjs";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
-import { TaskService } from "../../src/core/tasks/tasks";
+import { TaskService } from "../../src/core/tasks/taskService";
 import * as m from "../../src/shared/i18n/messages.generated";
 import {
   SHARE_AGREEMENT_FIELD,
