@@ -74,20 +74,15 @@ export function MenuCascade({
 
   const placeFirst = useCallback(() => {
     const rect = trigger.current?.getBoundingClientRect();
-    const panel = first.current;
-    if (!rect || !panel) return;
-    const height = panel.offsetHeight;
-    const width = panel.offsetWidth;
+    if (!rect) return;
+    const height = first.current?.offsetHeight ?? 0;
+    const width = first.current?.offsetWidth ?? 0;
     const below = rect.bottom + GAP;
     const top =
       below + height <= window.innerHeight - EDGE ? below : Math.max(EDGE, rect.top - GAP - height);
     const rtl = document.documentElement.dir === "rtl";
     const start = rtl ? rect.right - width : rect.left;
     const left = Math.max(EDGE, Math.min(start, window.innerWidth - width - EDGE));
-    // Written at once too: `usePopoverPresence` reads where the panel stands in
-    // this same commit, and grows it from the trigger as seen from there.
-    panel.style.top = `${top}px`;
-    panel.style.left = `${left}px`;
     setPlace((prev) => (prev?.top === top && prev.left === left ? prev : { top, left }));
   }, [trigger]);
 

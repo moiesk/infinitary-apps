@@ -24,8 +24,8 @@
       "id": "model-menus-grow-from-button",
       "kind": "fix",
       "area": "cards",
-      "title": "Model menus open from their button",
-      "body": "The menus that choose a model for a review or a task slid in from the far corner of the window and vanished at once when they closed. They now grow from the button you press and fade out where they stood.",
+      "title": "Menus open from the button you press",
+      "body": "The menus that choose a model for a review or a task slid in from the far corner of the window and vanished at once when they closed. They now grow from the button you press and fade out where they stood. The first mate switcher, a panel's status details, the picture viewer's right-click menu and row menus that open upward no longer start a little off the place you press.",
       "noPicture": "Only the movement as the menu opens and closes changed; the open menu looks the same.",
       "provenance": {
         "origin": "change"
