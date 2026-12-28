@@ -498,6 +498,13 @@ export function StackedCard({
       : null;
   // The line at the left, before the choices: the hold's or what goes with them.
   const footLine = filesFirst || carriedLine !== null;
+  /** Which menu an action's button carries, if any. */
+  const menuOf = (action: CardAction): "review-model" | "allow" | undefined =>
+    hasModelMenu(action) && homeTakesReviewModels(thisMac)
+      ? "review-model"
+      : action.id === allow?.drawn.id
+        ? "allow"
+        : undefined;
   // Chat ends the choices wherever the card's field is drawn: under the card's
   // own field, or in the thread's slot under its field (INF-924, INF-9039).
   const chat =
@@ -507,9 +514,16 @@ export function StackedCard({
       <ChatButton key="chat" cardId={card.id} collect={collect} />
     ) : null;
   // Under the thread's narrow field or in a group wider than the card's own
-  // row, the default keeps Chat beside it on the last line (withFooterEnd).
-  const withChat = (lastGroup: boolean, buttons: React.ReactNode[]): React.ReactNode[] =>
-    lastGroup ? withFooterEnd(buttons, chat) : buttons;
+  // row, the default keeps Chat beside it on the last line, except that Chat
+  // may take the line below a default with a menu (withFooterEnd).
+  const withChat = (
+    lastGroup: boolean,
+    last: CardAction | undefined,
+    buttons: React.ReactNode[],
+  ): React.ReactNode[] =>
+    lastGroup
+      ? withFooterEnd(buttons, chat, last !== undefined && menuOf(last) !== undefined)
+      : buttons;
   // The footer's queue group: the stepper, or the answers' count.
   const queueNode =
     asking &&
@@ -570,7 +584,7 @@ export function StackedCard({
           button={{ variant: "primary", disabled: !!pending || filesFirst || !!offWords }}
         />
       )}
-      {withChat(index === all.length - 1, [
+      {withChat(index === all.length - 1, group.actions.at(-1), [
         ...group.actions.map((action) => {
           const at = choiceIndex.get(action.id);
           const choiceKey = at === undefined ? undefined : choiceKeys[at];
@@ -663,7 +677,7 @@ export function StackedCard({
           // Critique, Advise and Review carefully carry their model menu where the
           // first mate's computer offers it (docs/delivery-rigor.md,
           // "Choosing the model that reviews").
-          if (hasModelMenu(action) && homeTakesReviewModels(thisMac))
+          if (menuOf(action) === "review-model")
             return (
               <ReviewModelSplit
                 key={action.id}
@@ -676,7 +690,7 @@ export function StackedCard({
                 {button}
               </ReviewModelSplit>
             );
-          if (allow && action.id === allow.drawn.id)
+          if (allow && menuOf(action) === "allow")
             return (
               <AllowSplit key="allow" cardId={card.id} menu={allow} busy={Boolean(pending)}>
                 {button}

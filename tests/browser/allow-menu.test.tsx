@@ -167,15 +167,13 @@ test("a card's yeses are one Allow button whose menu picks which one a press giv
   for (const tag of [...m.CATALOG_LANGUAGES, "en-XA"]) {
     speak(tag);
     // Whichever yes the button names, every button of the footer stays between the card's edges.
-    for (const [allow, words] of [
+    for (const [kind, words] of [
       ["once", m.allowButtonOnce()],
       ["task", SECRETS_WORDS.task],
       ["place", m.integrationsAskAlwaysHere()],
     ] as const) {
-      bridge.push("inf:cards:draft", drafts.elsewhere(card.id, { allow }));
-      await expect
-        .poll(() => chevron().getAttribute("aria-label"), { message: tag })
-        .toContain(words);
+      bridge.push("inf:cards:draft", drafts.elsewhere(card.id, { allow: kind }));
+      await expect.poll(() => allow().textContent, { message: tag }).toContain(words);
       await stageAtRest();
       const footer = inShown("[data-card-actions]");
       const { left, right } = footer.getBoundingClientRect();
@@ -189,7 +187,7 @@ test("a card's yeses are one Allow button whose menu picks which one a press giv
       });
       expect(
         past.map((button) => button.textContent),
-        `${tag} ${allow}`,
+        `${tag} ${kind}`,
       ).toEqual([]);
     }
     await expect
