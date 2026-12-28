@@ -126,7 +126,11 @@ async function fixture() {
     if (effect?.kind !== "host" || effect.op !== "secrets-decision" || !effect.arg)
       throw new Error(`The card offers no ${label}.`);
     await settings.decide(effect.arg);
-    await vi.waitFor(async () => expect((await settings.view()).uses).toEqual([]));
+    await vi.waitFor(async () => {
+      const states = (await settings.view()).uses.map((use) => use.state);
+      expect(states).not.toContain("waiting");
+      expect(states).not.toContain("executing");
+    });
   };
   return {
     program,

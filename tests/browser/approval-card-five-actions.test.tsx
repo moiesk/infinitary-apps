@@ -35,13 +35,16 @@ type Drawn = {
   box: DOMRect;
   isDefault: boolean;
   chat: boolean;
-  /** The Allow button's menu half, which draws a mark and no words. */
-  chevron: boolean;
 };
+
+/** The button's outline: the Allow button's is the pill around its words and its menu's chevron. */
+const outline = (button: Element) => box(button.closest("[data-allow-split]") ?? button);
 
 function drawnButtons(): Drawn[] {
   const actions = part("[data-card-actions]") as HTMLElement;
-  return [...actions.querySelectorAll<HTMLButtonElement>("button")].map((button) => {
+  // The chevron draws a mark and no words, inside the Allow button's outline.
+  const buttons = actions.querySelectorAll<HTMLButtonElement>("button:not([data-allow-menu])");
+  return [...buttons].map((button) => {
     const range = document.createRange();
     const tops = new Set<number>();
     let label = "";
@@ -57,10 +60,9 @@ function drawnButtons(): Drawn[] {
     return {
       label: label.trim(),
       lines: tops.size,
-      box: box(button),
+      box: outline(button),
       isDefault: button.hasAttribute("data-card-action-default"),
       chat: button.hasAttribute("data-card-chat"),
-      chevron: button.hasAttribute("data-allow-menu"),
     };
   });
 }
@@ -82,8 +84,8 @@ async function footerOf(offered: Card) {
   await expect
     .element(page.getByRole("region", { name: offered.title, exact: true }))
     .toBeVisible();
-  // Not now, Allow and its menu's chevron, and Chat.
-  await expect.poll(() => drawnButtons().length).toBe(4);
+  // Not now, Allow and Chat.
+  await expect.poll(() => drawnButtons().length).toBe(3);
   await stageAtRest();
   await frames(4);
   return drawnButtons();
@@ -91,12 +93,9 @@ async function footerOf(offered: Card) {
 
 /** The footer rule (design skill ResponseCard) for a card whose Allow button reads `named`, at `where`. */
 function expectFooterRule(named: string, drawn: Drawn[], where: string) {
-  const labelled = drawn.filter((button) => !button.chevron);
-  expect(labelled.map((button) => button.label)).toEqual(
-    expect.arrayContaining(["Not now", named]),
-  );
+  expect(drawn.map((button) => button.label)).toEqual(expect.arrayContaining(["Not now", named]));
   expect(
-    labelled.filter((button) => button.lines !== 1).map((button) => button.label),
+    drawn.filter((button) => button.lines !== 1).map((button) => button.label),
     `labels drawn on more than one line, ${where}`,
   ).toEqual([]);
   // The default never sits alone on a row: Chat shares the last one, at its trailing edge.

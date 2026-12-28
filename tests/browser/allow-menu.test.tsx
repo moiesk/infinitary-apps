@@ -94,8 +94,8 @@ test("a card's yeses are one Allow button whose menu picks which one a press giv
   await expect.element(row("Only this time")).toHaveAttribute("aria-checked", "true");
   const menu = page.getByRole("menu", { name: "Which yes" }).element();
   expect(
-    [...menu.querySelectorAll('[role="menuitemradio"], [role="separator"]')].map((part) =>
-      part.getAttribute("role") === "separator"
+    [...menu.querySelectorAll('[role="menuitemradio"], hr')].map((part) =>
+      part.localName === "hr"
         ? "separator"
         : ["Only this time", "For this task", "Always here"].find((name) =>
             part.textContent?.startsWith(name),
