@@ -164,6 +164,7 @@ export async function boundedBytes(response: Response, cap: number): Promise<Buf
   let bytes = 0;
   for await (const part of response.body ?? []) {
     bytes += part.byteLength;
+    // i18n-exempt: a log line's words
     if (bytes > cap) throw new AnswerTooBig("the answer is too big");
     parts.push(part);
   }
