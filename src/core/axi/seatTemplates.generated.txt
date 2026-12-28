@@ -38,7 +38,7 @@
 - `infinitary-panel-axi`: Lint, place, and photograph side panels (home only).
   - `infinitary-panel-axi lint`
   - `infinitary-panel-axi place`
-  - `infinitary-panel-axi capture [--id "<The extension's directory name>"] [--folder "<The full path of a panel's folder that you copied>"] [--samples "<The full path of the JSON file with its made-up answers>"]`
+  - `infinitary-panel-axi capture [--id "<The extension's directory name>"]`
 - `infinitary-app-axi`: List the captain's integrations and run their actions, and read public web pages (an unsafe data reader's own).
   - `infinitary-app-axi integrations`
     List the captain's integrations this task reaches; where projects live is not among them, so read yours with infinitary-forge-axi read. With name, one's actions: effect, rule as it holds for you (allow runs at once, ask waits for the captain's click, never is off, closed saves a file you cannot open whatever the captain sets, which an ordinary task can) and input schema.
@@ -81,7 +81,7 @@
 - `infinitary-panel-axi`: Lint, place, and photograph side panels (home only).
   - `infinitary-panel-axi lint`
   - `infinitary-panel-axi place`
-  - `infinitary-panel-axi capture [--id "<The extension's directory name>"] [--folder "<The full path of a panel's folder that you copied>"] [--samples "<The full path of the JSON file with its made-up answers>"]`
+  - `infinitary-panel-axi capture [--id "<The extension's directory name>"]`
 - `infinitary-app-axi`: List the captain's integrations and run their actions, and read public web pages (an unsafe data reader's own).
   - `infinitary-app-axi integrations`
     List the captain's integrations this task reaches; where projects live is not among them, so read yours with infinitary-forge-axi read. With name, one's actions: effect, rule as it holds for you (allow runs at once, ask waits for the captain's click, never is off, closed saves a file you cannot open whatever the captain sets, which an ordinary task can) and input schema.

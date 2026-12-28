@@ -8,4 +8,4 @@ The approved plan has Infinitary take each picture, from made-up data and never 
 - It is also served to a task with no project on the first mate's computer, where a share runs, with the second way alone.
 
 The Firstmate's own fixed context is unchanged.
-A crewmate served the tool reads one longer command line, about 30 tokens more.
+A crewmate's command lines stay as long as they were: the capture line shows `id` alone, and the skill and the command's help name `folder` and `samples`.

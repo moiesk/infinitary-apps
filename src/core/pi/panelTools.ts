@@ -42,9 +42,9 @@ export const PLACE_PANEL_TOOL_DESCRIPTION = [
 ].join(" ");
 
 export const CAPTURE_PANEL_TOOL_DESCRIPTION = [
-  "Screenshot a panel at rail width, in the dark theme and the light theme; returns both images and their files.",
-  "With `id`, in a task on the captain's own panels, it is that panel as it runs, which must be drawable: compiled, and its presence rule satisfied.",
-  "With `folder` and `samples`, it is the panel in that folder drawn from the made-up answers you wrote and nothing of the captain's, saved there as preview-dark.png and preview-light.png for a share; the share-item skill says how to write them.",
+  "Screenshot a panel at rail width, dark and light; returns both images and their files.",
+  "`id` is a personal panel as it runs; it must be compiled and its presence rule satisfied.",
+  "`folder` with `samples` draws a copied panel from made-up answers alone and saves the two pictures in it; the share-item skill says how.",
 ].join(" ");
 
 /** Which of the two a call asks for, from its parameters. */

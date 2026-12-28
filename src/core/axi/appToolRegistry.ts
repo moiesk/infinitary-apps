@@ -258,8 +258,8 @@ export const APP_TOOL_COMMANDS = [
       {
         verb: "capture",
         tool: "capture_panel",
-        does: "photograph a side panel, live in the personal workspace or drawn from made-up answers for a share (home only)",
-        showsWhenNeeded: ["id", "folder", "samples"],
+        does: "photograph a side panel, live or from made-up answers (home only)",
+        showsWhenNeeded: ["id"],
       },
     ],
   },
