@@ -787,7 +787,7 @@
   "cardReviewModelChevron": "Vybrat model pro {button}",
   "cardReviewModelChevronPicked": "Vybrat model pro {button}, teď {model}. Delete jej zruší",
   "cardReviewModelHead": "{button} s modelem",
-  "cardReviewModelNoMenu": "Toto tlačítko teď nenabízí nabídku modelů",
+  "cardReviewModelNoMenu": "Toto tlačítko teď nemá nabídku",
   "cardReviewModelNoRouting": "Modely tam, kde by tato kontrola běžela, nelze přečíst",
   "cardReviewModelNone": "Tuto kontrolu teď nemůže převzít žádný model na této úrovni",
   "cardReviewModelPlanned": "Naplánoval toto",

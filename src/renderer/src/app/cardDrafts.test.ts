@@ -70,6 +70,7 @@ function windowWith(
     replyDrafts: {},
     replyNotes: {},
     reviewModelPicks: {},
+    allowPicks: {},
     thisMac,
     ...start,
   } as unknown as ShellState;

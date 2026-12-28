@@ -1,3 +1,4 @@
+import type { AllowKind } from "@shared/allowMenu";
 import {
   type CardDraft,
   type CardDraftChange,
@@ -14,9 +15,8 @@ import type { StoredReviewModelPick } from "@shared/reviewModelPick";
  * each open card's draft, which the first mate's computer keeps for every
  * window that shows the card. The window reads every draft at each welcome,
  * sends what the captain changed here - the body's answers by question, the
- * card field's words, its queued notes and the review button's model pick -
- * and takes what another window
- * changed from the `inf:cards:draft` live frame.
+ * card field's words, its queued notes and the review button's model pick and
+ * the Allow button's yes - and takes what another window changed from the `inf:cards:draft` live frame.
  *
  * A change goes up once the captain pauses (`DRAFT_QUIET_MS`), so words
  * typed into a field never go up keystroke by keystroke, and one request per
@@ -41,8 +41,10 @@ export const DRAFT_QUIET_MS = 400;
 const WORDS = "words";
 const NOTES = "notes";
 const REVIEW_MODEL = "reviewModel";
+const ALLOW = "allow";
+const OWN_PARTS: ReadonlySet<string> = new Set([WORDS, NOTES, REVIEW_MODEL, ALLOW]);
 const answerPart = (name: string) => `answer:${name}`;
-const isAnswerPart = (part: string) => part !== WORDS && part !== NOTES && part !== REVIEW_MODEL;
+const isAnswerPart = (part: string) => !OWN_PARTS.has(part);
 
 type Parts = Map<string, unknown>;
 
@@ -53,6 +55,8 @@ export type DraftParts = {
   notes?: CardNote[];
   /** Null takes the button back to Auto. */
   reviewModel?: StoredReviewModelPick | null;
+  /** Null takes the Allow button back to its start. */
+  allow?: AllowKind | null;
 };
 
 /**
@@ -65,6 +69,11 @@ export type DraftLocal = {
   words: string | null;
   notes: readonly CardNote[] | null;
   reviewModel?: StoredReviewModelPick | null;
+  /**
+   * The Allow button's yes. No home that reads no such pick sends a card to
+   * pick one on, so it is never held back.
+   */
+  allow: AllowKind | null;
 };
 
 /**
@@ -111,6 +120,7 @@ function partsOfDraft(draft: CardDraft): Parts {
   parts.set(WORDS, draft.words);
   parts.set(NOTES, draft.notes);
   parts.set(REVIEW_MODEL, draft.reviewModel ?? null);
+  parts.set(ALLOW, draft.allow ?? null);
   return parts;
 }
 
@@ -121,6 +131,7 @@ function draftParts(parts: Parts): DraftParts {
     if (part === WORDS) named.words = value as string;
     else if (part === NOTES) named.notes = value as CardNote[];
     else if (part === REVIEW_MODEL) named.reviewModel = value as StoredReviewModelPick | null;
+    else if (part === ALLOW) named.allow = value as AllowKind | null;
     else answers.push(value as FrameAnswer);
   }
   if (answers.length > 0) named.answers = answers;
@@ -399,6 +410,7 @@ export class DraftSync {
           ...(answer.passed?.words ? [WORDS] : []),
           ...(answer.passed?.notes ? [NOTES] : []),
           ...(answer.passed?.reviewModel ? [REVIEW_MODEL] : []),
+          ...(answer.passed?.allow ? [ALLOW] : []),
         ]);
         for (const part of sent.keys()) {
           const base = again?.get(part);
@@ -470,7 +482,7 @@ export class DraftSync {
     const placed = this.placed.get(cardId) ?? new Map<string, { taken: unknown; shown: unknown }>();
     const now = this.localParts(cardId, false);
     for (const [part, taken] of take) {
-      // No body reads the card's words, notes or model pick back over what `apply` wrote.
+      // No body reads the card's words, notes or button picks back over what `apply` wrote.
       if (!isAnswerPart(part)) continue;
       const shown = placed.has(part) ? placed.get(part)?.shown : local.get(part);
       // A preview's setting a body took stays out of the answers here, so nothing was put in its place.
@@ -553,7 +565,7 @@ export class DraftSync {
   }
 
   /**
-   * A window's state as parts. Words, notes and a model pick it holds none
+   * A window's state as parts. Words, notes and button picks it holds none
    * of read as none, except where only what it holds counts (a restart's
    * first welcome, when this window's words were never kept).
    */
@@ -564,6 +576,7 @@ export class DraftSync {
     if (local.notes !== null || !presentOnly) parts.set(NOTES, local.notes ?? []);
     if (local.reviewModel !== undefined && (local.reviewModel !== null || !presentOnly))
       parts.set(REVIEW_MODEL, local.reviewModel);
+    if (local.allow !== null || !presentOnly) parts.set(ALLOW, local.allow);
     return parts;
   }
 }

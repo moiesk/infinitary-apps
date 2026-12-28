@@ -1,4 +1,5 @@
 import type { ReviewVerdict } from "@shared/actionGate";
+import { type AllowWhy, dayStart } from "@shared/allowMenu";
 import type { ApprovalMode } from "@shared/approvalMode";
 import * as m from "@shared/i18n/messages.generated";
 import {
@@ -43,7 +44,7 @@ import {
   signatureHolds,
   type YesRow,
 } from "../yeses/integrationYeses";
-import { coverReviewed, MODE_WORDS, modeKeepOf } from "../yeses/outsideYeses";
+import { coverReviewed, MODE_WORDS, type ModeKeep, modeKeepOf } from "../yeses/outsideYeses";
 import { markShared, SEVERAL_WORDS, sharedServiceRefusal } from "./accounts";
 import { ANSWER_CHANGED } from "./answerWatch";
 import { APP_EVENTS, appEventSource } from "./appEvents";
@@ -117,6 +118,7 @@ import {
 import type { IntegrationSettings } from "./store";
 import { ConnectionUseOnGate, USE_ON_ROSTER_WORDS } from "./useOn";
 import { watchConsent } from "./watchConsent";
+import { whyActionAsks } from "./whyAsks";
 
 /**
  * The integrations' one writer and one door for every caller
@@ -483,6 +485,7 @@ export class IntegrationsService {
               : reason,
           ...(standing !== undefined ? { standing } : {}),
           ...(mode ? { mode } : {}),
+          ...this.why(caller, row, spec, mode),
         },
         this.options.asks,
         replaces,
@@ -713,7 +716,12 @@ export class IntegrationsService {
           return { refused: { text: AHEAD_WORDS.askFirst, refused: "refused" } };
         const named = await this.consent.scopeWords(caller, row, spec, parsed);
         if ("refused" in named) return { refused: this.redacted(named.refused) };
-        return { call: this.asked(caller, row, view.name, spec, parsed, named.words) };
+        return {
+          call: {
+            ...this.asked(caller, row, view.name, spec, parsed, named.words),
+            ...this.why(caller, row, spec),
+          },
+        };
       },
     });
   }
@@ -764,7 +772,8 @@ export class IntegrationsService {
     const ask = taken.ask;
     const done = (outcome: WriteAskOutcome, answer?: string, told = false): IntegrationAskSent => {
       if (!told) outcome = withRan(ask, outcome);
-      asks?.record(taskId, ask.id, outcome);
+      if (choice === "once") asks?.record(taskId, ask.id, outcome, "once");
+      else asks?.record(taskId, ask.id, outcome);
       return {
         ok: outcome.kind === "ran" || outcome.kind === "allowed",
         ask,
@@ -1110,6 +1119,27 @@ Do not repeat this call; read ${name} to check what happened first.`
       signature: actionSignature(spec),
       ...(reader ? {} : this.offered(caller, spec, input, words)),
       now: this.options.now ?? Date.now,
+    };
+  }
+
+  /** Why a crewmate's call asks; a reader's own card says why it always does. */
+  private why(
+    caller: IntegrationCaller,
+    row: Row,
+    spec: IntegrationActionSpec,
+    mode?: ModeKeep,
+  ): { why?: AllowWhy } {
+    if (caller.kind !== "task" || this.consent.isReader(caller)) return {};
+    const now = (this.options.now ?? Date.now)();
+    return {
+      why: whyActionAsks({
+        connection: row.ref,
+        action: spec.name,
+        ...(mode ? { mode } : {}),
+        allowances: this.yeses.taskYesesNow(caller.taskId, row.ref, spec),
+        past: this.options.asks?.past?.(caller.taskId, dayStart(now)),
+        now,
+      }),
     };
   }
 

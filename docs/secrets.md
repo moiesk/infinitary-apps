@@ -361,13 +361,27 @@ A task's allowance shows on its secret's row as the task, the computer for one t
 Saved decisions are the existing Never, Ask and Allow rules, each as one plain sentence with Remove, which proposes the rules without it and asks on that decision's row ("Asking in place"); the page has no rule editor and no rehearsal form: the crew checks a run before asking.
 No new decision is saved: Always allow sets the use's secrets to Always allowed ("Always allowed"), and Not now saves nothing.
 A Never, Ask or exact-run Allow an earlier version saved keeps applying and is listed with Remove, but nothing makes a new one.
-The exact-use card's title names the secrets and the program that receives them, such as "Give the App Store Connect key to python3?", and the task that asked stays in the line above the title; a service's use names the secrets and, in quotes, the task that asked.
+The exact-use card's title names the task that asked by its short title and the secrets,
+such as "Let “Ship the build” use the App Store Connect key?";
+with no task it names the secrets and the program,
+such as "Give the App Store Connect key to python3?".
 Its body is labelled rows, one fact each, at one width of at most 44rem (`secretApprovalBody` in `approvalCard.ts`, words in `SECRET_APPROVAL_CARD_WORDS`).
-The rows are Secret (each secret's name and the variable it goes in as), Runs (the command as a shell reads it, in single quotes and never with backslashes) for a program, with the working folder in the fold, or Sends to and Request for a service, then Crewmate's reason in quotes, or, when no task asked, Its reason with a line saying Infinitary itself asked (INF-7339's approved card).
+The rows are Task (its full title and key,
+which the window links) and Why it asks ("Why it asks") when a task asked,
+then Secret (each secret's name and the variable it goes in as),
+Runs (the command as a shell reads it,
+in single quotes and never with backslashes) for a program,
+with the working folder in the fold,
+or Sends to and Request for a service,
+then Crewmate's reason in quotes,
+or,
+when no task asked,
+Its reason with a line saying Infinitary itself asked (INF-7339's approved card).
 On a narrow card, 480 pixels and under, each label sits above its value.
 Every checked fact, reference and version folds under one disclosure, what is not checked among them, ending with the sentence that allowing approves this run and the test a crewmate's reason names, never anything else (`secretsApprovalNever`).
 Last, just above the footer, one line beside each allow button's name says how far it reaches (the design skill's choice line, `inf-asks-buttons`): Only this time "This run", Allow for this task "Any program in this task with this secret, until the task closes", and Always allow "Any program, any task, any of your computers, until you switch it off in Settings"; then one muted line says what receives a secret can keep it, adds "Always allow suits a key with a spending cap." when Always allow is offered, and says each yes asks for the person's fingerprint or password.
 Each line carries `data-secret-allow`, `once` or `lasting`, so a window that offers fewer answers leaves the others' lines out.
+A window that draws the Allow menu shows none of these lines, since its rows and its one line above the footer say the same ("The Allow menu").
 A failed or unavailable confirmation's status stays the body's first line.
 That disclosure, Everything that was checked, says each check in words, one line each (`checkedFacts` in `approvalCard.ts`, words in `SECRET_CHECKED_WORDS`): the program, its interpreter and each file argument by path, whether each runs from a private copy, where nothing the person runs can change it, or where it is and is checked again right before it starts (a Windows or native program, which a computer that runs work names in `checkedAgain`), and the first characters of its fingerprint; the arguments as a shell reads them; the working folder; which variable gets which secret; that output stays private; and what is not checked.
 A service's request lists where it goes, what it asks, its result, whether it only reads, and its fingerprint.
@@ -810,7 +824,12 @@ One first give of each place waits beside each of the seven others, over five ev
 
 ### Saved decisions
 
-The approval card's answers are Only this time, Allow for this task (for a task's ask), Always allow (Allow for 10 minutes for an eligible read instead) and Not now, drawn as Not now, the lasting allow, Allow for this task, then Only this time, so the refusal stands apart from the allows.
+The approval card's answers are Only this time,
+Allow for this task (for a task's ask),
+Always allow (Allow for 10 minutes for an eligible read instead) and Not now,
+each its own action;
+two or more allows draw as one Allow button with a menu,
+so the refusal stands apart from them ("The Allow menu").
 A computer that cannot confirm the person (`canConfirm` false, such as a headless start, a Linux install without the polkit action, a Linux session polkit refuses or that has no polkit authentication agent, or a Windows PC without Windows Hello where the person's empty entry showed the account has no password) offers no allow it cannot carry out, read when the card goes up (`SecretAllowsWhere` in `approvalCard.ts`).
 With an enrolled phone, Mac or Windows PC, the card keeps Only this time, Not now and, for a task's ask no saved rule covers, Allow for this task, because that device signs those from the card's own actions, and its fine print says to allow from those devices, each named by its label (`secretApprovers`), so the person knows which one the use waits on; a press of Only this time or Allow for this task in this computer's own window asks the system nothing and brings the card back with that same line.
 With an enrolled approving computer the card also keeps Always allow or Allow for 10 minutes, for confirmation on that computer.
@@ -827,7 +846,7 @@ saves nothing,
 and the card says the request is no longer waiting,
 or that something it would use changed.
 The setting outranks Ask, so every Ask rule on one of those secrets is dropped; a saved Never stays and still refuses.
-While the administrator's policy turns Always allowed off, the card offers no Always allow.
+While the administrator's policy turns Always allowed off, the card offers no Always allow, and the menu keeps its row dim with that reason.
 The run stands whatever the save answers, and Settings says why its secrets were not set (`saveDecision` in `answersForUse.ts`): the decisions changed in between, the system's store answered locked or could not be reached, or the confirmation ran out before the run started.
 A save whose write throws has an unknown outcome, so Settings says the run was allowed and that Secrets could not confirm the save, never that no access was granted; the owner retires as after any rejected native write ("Protected rules"), and the next start keeps the rule only if the store took it.
 A card listing several uses saves nothing while a ticked row still waits, and comes back with that row; nor does it save once a ticked row ended before the press could start it.
@@ -846,6 +865,33 @@ The caller receives its own cancellation directly and hears neither the start no
 Pending approval and notification registrations remain process-local (`UseRequesters`); after a restart, the requester reads the durable receipt before continuing, never repeats an unknown effect and never reuses an old card.
 A use card an earlier run left on the stack comes down as Secrets starts (`endEarlierCards`, called from `startSecrets`), since its passes ended with that run and its use with the restart.
 A use the restart ended is told to the task its intent names, while that task is open, as Secrets opens again (`secrets-use-ended` with `restarted`, see "Journal and reconciliation").
+
+#### The Allow menu
+
+A card's allows draw as one Allow button with a menu ([`primitives/cards-and-consent.md`](../primitives/cards-and-consent.md), "One Allow button with a menu").
+`secretYeses` (`src/core/secrets/useYeses.ts`) gives each answer its words: the row, its detail, the button's words and the line above the footer.
+The rows are Only this time, For 10 minutes, For this task (For each task on a shared card), then, apart, Always, whose line adds that it suits a key with a spending cap.
+The button starts on Allow for this task wherever the card offers it,
+and otherwise on the narrowest allow:
+a task that needs a secret once usually needs it again,
+and the captain asked for that start on Secrets cards alone.
+The start is the card's default action, so an older window and a phone start there too.
+Always stays in the menu dim, with why, where the administrator's policy turned it off and other allows remain.
+On an approving Mac or Windows PC, each allow it cannot sign stays dim, naming the first mate's computer as the one that can give it (`MacApprover`).
+
+#### Why it asks
+
+The check that decided to ask says why, and the card shows that reason under the task (`src/core/secrets/whyAsks.ts`); nothing reads the record a second time to guess it.
+The reasons are typed (`AllowWhy` in `src/shared/allowMenu.ts`):
+the task's first use,
+with how many other tasks of the project the person allowed the same secrets today;
+an earlier yes to this task that was Only this time;
+a secret the task's allowance does not cover;
+another computer;
+a secret saved again since the yes;
+a secret set to ask every time;
+and an allowance that ended.
+That an earlier yes was Only this time is known until the app restarts, since nothing saves it; after a restart the card says the task has no lasting yes.
 
 ### Always allowed
 
@@ -1505,7 +1551,10 @@ The Mac adds the code computed from its own key beneath the home's code.
 Confirm and allow belongs to the computer that started setup.
 Each use card's action passes name their answer (`allow-once:`, `deny:`, `allow-short:`, `allow-always:`, `allow-task:`, `secretUseAnswerOf`), a fact the home declares, so the Mac knows which press is an Allow.
 An Only this time pressed in that Mac's window never reaches the home as a press: the Mac reads the use's challenge, asks its own LocalAuthentication (Touch ID or its password), signs, and sends `inf:secrets:decide`.
-Allow for this task goes the same way as a task yes over the card's rows, offered only by a home whose `formats` lists the task kind; an older home's card shows only Only this time and Not now there.
+Allow for this task goes the same way as a task yes over the card's rows,
+offered only by a home whose `formats` lists the task kind;
+from an older home the menu keeps the other allows dim,
+naming that home's computer.
 A Bring into Secrets on a bring that hands kept keys to its program goes the same way: the Mac reads that bring's challenge, confirms, signs and sends its decision with the Bring (`MacApprover.bring`), and while it does not approve, that bring's card says where to set it up, as a use card's does, or, while the home cannot confirm the person, names the devices that can allow, and adds nothing when there are none.
 An unenrolled window names where to approve.
 Older homes keep Always allow and Allow for 10 minutes on the home; Not now goes to the home as pressed.

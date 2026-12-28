@@ -721,7 +721,7 @@
   "cardReviewModelChevron": "Modell für {button} wählen",
   "cardReviewModelChevronPicked": "Modell für {button} wählen, jetzt {model}. Entf löscht es",
   "cardReviewModelHead": "{button} mit",
-  "cardReviewModelNoMenu": "Diese Schaltfläche bietet jetzt kein Modellmenü",
+  "cardReviewModelNoMenu": "Diese Schaltfläche hat jetzt kein Menü",
   "cardReviewModelNoRouting": "Die Modelle dort, wo diese Prüfung liefe, lassen sich nicht lesen",
   "cardReviewModelNone": "Kein Modell auf dieser Stufe kann diese Prüfung jetzt übernehmen",
   "cardReviewModelPlanned": "Hat das geplant",

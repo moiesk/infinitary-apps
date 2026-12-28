@@ -322,6 +322,15 @@ Se a solicitação de pull da tarefa já existe como rascunho, **Enviar apenas p
 Mesmo após outro push, essa solicitação de pull espera que você clique para mesclar a versão atual.
 Indicar alguém em uma resposta solicita a revisão dessa pessoa, mas não marca o rascunho como pronto.
 
+## Escolher qual permissão dar {#choose-which-yes}
+
+Quando um pedido pode ser permitido por prazos diferentes, como só desta vez ou o resto de uma tarefa, o cartão tem um único botão **Permitir** com uma seta pequena.
+A seta abre um menu com as opções, a mais curta primeiro, cada uma com o que cobre e quando termina.
+Sua escolha muda as palavras do botão e a linha acima dos botões, e não executa nada até você apertar o botão.
+Ela vale só naquele cartão, e suas outras janelas também a mostram.
+Aperte Delete na seta para voltar à opção com que o cartão chegou.
+No celular, cada opção tem seu próprio botão.
+
 ## Pedir uma crítica de um plano {#critique-a-plan}
 
 Um cartão de plano pronto para aprovar tem um botão **Criticar** à esquerda do botão principal.

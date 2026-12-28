@@ -347,14 +347,16 @@ extension PhoneCardPane {
     /// refuse it, and one it cannot make here says where (docs/secrets.md, "Remote decisions"). INF-1109, the captain:
     /// "right now it's not even clear what secrets are being requested", so each is named as the computer's card names
     /// it (`named`, INF-1690's plan). A title already naming one or two ("the X secret", "the X and Y secrets") keeps the
-    /// names, rather than the foot saying them twice beside a three-line title; otherwise the foot names every secret.
+    /// names, rather than the foot saying them twice beside a three-line title; otherwise the foot names every secret. A home
+    /// that draws the Allow menu names the title's secrets on its actions instead (`yes.named`).
     /// A choice only the computer makes is a small link beside the note, so the choices made here keep one row.
     func approvalFoot(_ use: PhoneApprovals.Use, _ secrets: PhoneSecrets) -> some View {
         let names = use.secrets.map(use.named)
         let phrases = names.count == 1 ? ["the \(names[0]) secret to "] // i18n-exempt: matched in the computer's own title, not shown
             : names.count == 2 ? ["the \(names[0]) and \(names[1]) secrets to ", "the \(names[1]) and \(names[0]) secrets to "] // i18n-exempt: matched in the computer's own title, not shown
             : []
-        let titleNames = phrases.contains { card.title.contains($0) }
+        let titled = card.actions.lazy.map { $0["yes"]["named"].list.compactMap(\.text) }.first { !$0.isEmpty } ?? []
+        let titleNames = Set(titled) == Set(names) || phrases.contains { card.title.contains($0) }
         return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             ForEach(titleNames ? [] : use.secrets, id: \.ref) { secret in
                 let said = PhoneWords.row([secret.label, PhoneWords.row(use.detail(secret)).joined()], between: "  ")

@@ -16,6 +16,7 @@ import type { IntegrationActionSpec } from "../integrations/binding";
 import { afterActionPress, afterGroupPress, groupFollows } from "../integrations/groupRules";
 import { WHOLE_ACTION } from "../integrations/scopes";
 import type { IntegrationSettingsStore } from "../integrations/store";
+import type { EndedYes } from "../integrations/whyAsks";
 
 /**
  * The yeses smaller than an action's rule (docs/integrations.md, "The
@@ -213,6 +214,21 @@ export class IntegrationYeses {
         allowance.action === spec.name &&
         this.live(ref, spec, allowance),
     );
+  }
+
+  /** Every yes the task holds or held for this connection and action, with why one no longer binds. */
+  taskYesesNow(
+    taskId: string,
+    ref: string,
+    spec: IntegrationActionSpec,
+  ): { allowance: IntegrationAllowance; ended?: EndedYes }[] {
+    return (this.asks?.allowances?.(taskId) ?? [])
+      .filter((allowance) => allowance.connection === ref && allowance.action === spec.name)
+      .map((allowance) => {
+        if (!signatureHolds(spec, allowance.signature)) return { allowance, ended: "changed" };
+        if (allowance.mark !== this.ruleMark(ref, spec)) return { allowance, ended: "rule" };
+        return { allowance };
+      });
   }
 
   /**

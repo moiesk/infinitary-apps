@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { INTEGRATION_APPROVAL_WORDS, INTEGRATION_ASK_WORDS } from "../../src/shared/integrations";
 import { scratchDir } from "../helpers/scratchDirs";
+import { askTitle, pressAllow } from "./allowMenu";
 import { cardBody } from "./frames";
 import { type GitHubStub, seedGitHubSignIn, startGitHubStub } from "./githubStub";
 import { type LaunchedApp, launchApp } from "./launch";
@@ -56,7 +57,7 @@ test("a crewmate's task yes on GitHub covers its later adds and changes in that 
   await input.fill(`${SPAWN_PROMPT_MARKER} ${GITHUB_PLACE_MARKER}`);
   await input.press("Enter");
 
-  const changeTitle = INTEGRATION_ASK_WORDS.changeTitle("GitHub");
+  const changeTitle = askTitle.change(GITHUB_PLACE_MARKER, "octo/meterlab");
   const card = await approval(page, changeTitle);
   const body = cardBody(page, changeTitle);
   await expect(body.locator("[data-inf-ask-facts]")).toContainText("octo/meterlab");
@@ -86,12 +87,9 @@ test("a crewmate's task yes on GitHub covers its later adds and changes in that 
   await expect(call).toContainText(GITHUB_PLACE_CALLS[0].path);
   if (evidenceDir) await regionShot(card, join(evidenceDir, "change-card-fold-after.png"));
 
-  await pressKey(
-    card.getByRole("button", { name: INTEGRATION_APPROVAL_WORDS.task, exact: true }),
-    "Enter",
-  );
+  await pressAllow(card, "task");
   // The removal's card comes only after every add and change ran.
-  const removalTitle = INTEGRATION_ASK_WORDS.removalTitle("GitHub");
+  const removalTitle = askTitle.removal(GITHUB_PLACE_MARKER, "octo/meterlab");
   const removal = await approval(page, removalTitle);
   expect(github.requests()).toEqual(
     expect.arrayContaining(

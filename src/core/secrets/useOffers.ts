@@ -1,4 +1,6 @@
+import type { AskingTask } from "@shared/allowMenu";
 import type { Card } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
 import { SECRET_GIVE_WORDS } from "@shared/secretGive";
 import { secretName as nameOf } from "@shared/secretNames";
 import {
@@ -12,6 +14,7 @@ import {
 import { answersForRows } from "./answersForRows";
 import { answersForUse } from "./answersForUse";
 import {
+  offersLasting,
   type SecretAsk,
   secretAllowsWhere,
   secretApprovalBody,
@@ -27,6 +30,7 @@ import type { SecretUseConsent, UseRequesters } from "./requesters";
 import type { SecretRequests, UseReceipt } from "./requests";
 import { savedIdentities, withUse } from "./settingsUseView";
 import { cardGroupOf, UseCards } from "./useCards";
+import { secretYeses } from "./useYeses";
 
 /** Why a use card leaves when its last row stopped waiting, as a window reads it. */
 const NO_LONGER_WAITING = "This Secrets request is no longer waiting.";
@@ -42,6 +46,7 @@ export type UseOffersHost = {
     withdraw: (id: string, reason: string) => void;
     changed: () => void;
     taskTitle?: (task: string) => string | undefined;
+    askingTask?: (task: string) => AskingTask | undefined;
     alwaysOff?: () => boolean;
     approvingComputer?: (paired: string) => boolean;
   };
@@ -174,6 +179,7 @@ export class SecretUseOffers {
       owner.protected,
       request,
       task ? (this.host.options.taskTitle?.(task) ?? null) : null,
+      task ? this.host.options.askingTask?.(task) : undefined,
     );
   }
 
@@ -279,9 +285,17 @@ export class SecretUseOffers {
         pressing: (message) => this.drawCard(owner, card, message, undefined, true),
         offers,
       });
+      const asker = tasks.size === 1 ? drawn[0]?.ask.asker : undefined;
+      const answers = secretYeses(actions, {
+        rows: true,
+        many: true,
+        alwaysOff: offersLasting(where) && options.alwaysOff?.() === true,
+      });
       this.raise(
         card,
-        SECRET_ROWS_WORDS.title(rows.length),
+        asker
+          ? m.allowTitleSecretRows({ task: asker.short, count: rows.length })
+          : SECRET_ROWS_WORDS.title(rows.length),
         secretRowsBody(
           drawn,
           identities,
@@ -291,7 +305,7 @@ export class SecretUseOffers {
           { task: offers.forTask, always: offers.always },
           noPassword,
         ),
-        pressing ? actions.filter(({ kind }) => kind === "deny") : actions,
+        pressing ? answers.filter(({ kind }) => kind === "deny") : answers,
         taskId,
       );
       return;
@@ -331,7 +345,15 @@ export class SecretUseOffers {
         give: !!give,
       },
     });
-    const offered = pressing ? actions.filter(({ kind }) => kind === "deny") : actions;
+    const answers = secretYeses(actions, {
+      rows: false,
+      many: names.length > 1,
+      ...(ask.run.kind === "program" && ask.run.computer ? { computer: ask.run.computer } : {}),
+      // Past two, the title counts them and names none.
+      ...(names.length <= 2 ? { named: names } : {}),
+      alwaysOff: offersLasting(where) && !use.shortReadEligible && options.alwaysOff?.() === true,
+    });
+    const offered = pressing ? answers.filter(({ kind }) => kind === "deny") : answers;
     if (give) {
       this.raise(
         card,
@@ -353,9 +375,13 @@ export class SecretUseOffers {
     }
     this.raise(
       card,
-      ask.run.kind === "program"
-        ? words.titleProgram(names, secretProgramName(ask.run.program))
-        : words.title(named, ask.task),
+      ask.asker
+        ? names.length === 1
+          ? m.allowTitleSecretOne({ task: ask.asker.short, name: names[0] ?? "" })
+          : m.allowTitleSecrets({ task: ask.asker.short, secrets: named })
+        : ask.run.kind === "program"
+          ? words.titleProgram(names, secretProgramName(ask.run.program))
+          : words.title(named, ask.task),
       secretApprovalBody(
         use,
         ask,

@@ -706,6 +706,16 @@ export class CardActions {
     // The button sends the card's answers too, so the click alone is no yes:
     // it keeps one only when they hold an answer the card named.
     const allowed = allowanceOffer && yesSaid(card.body, allowanceOffer.when, answers);
+    // A yes in an Allow menu gives what the button said when it was drawn
+    // (primitives/cards-and-consent.md, "One Allow button with a menu"): a
+    // press from a drawing of an older offer runs nothing.
+    if (captains && chosen.yes && submission !== undefined) {
+      const gesture = gestureSchema.safeParse(submission);
+      if (!gesture.success || gesture.data.remounted || gesture.data.offerId !== card.offerId) {
+        this.core.cards.showOpenCard(card.id);
+        throw new CardChoiceUnavailableError("action-changed");
+      }
+    }
     // An approval card, whoever asked, lists the asks that joined it while it
     // waited (INF-2993 piece 2): a click answers exactly the asks of the
     // offer it showed, so a click on an older offer, or a yes that names no

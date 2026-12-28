@@ -1470,7 +1470,8 @@ Nothing in a draft is sent to anyone until the captain presses a button or sends
   one row per part:
   `answer:<name>`,
   `words`,
-  `notes` or `review-model` (JSON null once a window takes the button back to Auto),
+  `notes`,
+  `review-model` (JSON null once a window takes the button back to Auto) or `allow`, the kind of yes picked on an approval card's Allow menu (JSON null once it is back at its start),
   each with the draft revision that last changed it.
   The table's triggers delete a card's draft in the same write that resolves or removes the card, and a change for a card that is no longer open is refused (`closed`), so a draft never comes back after the card closes; a put-off card's draft is kept on its put-off instead and given back when it comes back ("Not until").
   A draft belongs to one opening of its card (`lifecycle`, the card's `lifecycleId`; none for a card written before openings were kept): a change that names another opening than the card's own is refused as closed, and a window takes no draft of another opening.
@@ -1497,7 +1498,7 @@ Nothing in a draft is sent to anyone until the captain presses a button or sends
   A preview that staged a setting with no `apply`, or whose `apply` refuses or fails on it, keeps what it shows and sends (`src/shared/plugins/frameFormScript.ts`).
   Another window's words wait the same way while this window's field holds focus in a focused window, and whatever waits goes when the card leaves the window.
 - A window whose home lacks the `card-drafts` change keeps its picks and words to itself, as before.
-- A window or phone whose hello does not list `review-model-menu` gets every draft without its model pick,
+- A window or phone whose hello does not list `review-model-menu` gets every draft without its model pick, and one that does not list `allow-menu` without its picked yes,
   since it reads a draft strictly (`src/core/connection/reviewModelDraftCompatibility.ts`);
   a window whose home does not read a pick neither sends nor takes one.
 - The phone follows the same rules, keeping what it changed out of reach in memory only (`docs/ios.md`, "Unsent picks on the phone").

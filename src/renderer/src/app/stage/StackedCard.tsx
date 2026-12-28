@@ -1,3 +1,4 @@
+import { allowMenu, allowReachWords } from "@shared/allowMenu";
 import { NOTE_DONE_ACTION_ID, wordedNoteDone } from "@shared/cardLeave";
 import { queuedNotesWords } from "@shared/cardNotes";
 import { openCardGrant } from "@shared/cardReads";
@@ -39,6 +40,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useArmedAction } from "../../call/callController";
+import { AllowSplit } from "../../cards/AllowSplit";
 import { PointAtButton } from "../../cards/AnnotationControls";
 import { AskedLine } from "../../cards/AskedLine";
 import { afterMergeParts } from "../../cards/afterMergeStrip";
@@ -106,7 +108,7 @@ import {
 import { homeTakesReviewModels } from "../reviewModelPicks";
 import { withoutKey } from "../stack";
 import { useShellStore } from "../store";
-import { factStripOf } from "./entryView";
+import { drawnBody, factStripOf } from "./entryView";
 
 /**
  * The footer's queue group (inline decisions, contract 4.22): how many of
@@ -262,11 +264,31 @@ export function StackedCard({
     useCommandKeys(CARD_CHOICE_COMMANDS[2]),
     useCommandKeys(CARD_CHOICE_COMMANDS[3]),
   ];
+  // Yeses that differ only in reach stand as one button and its menu, at the
+  // default's place (primitives/cards-and-consent.md, "One Allow button with a
+  // menu"). A yes a call's voice got ready is the one the button names until
+  // it is answered.
+  const pickedYes = useShellStore((s) => s.allowPicks[card.id]);
+  const armedYes = card.actions.find((action) => action.id === armed)?.yes?.kind;
+  const allow = useMemo(
+    () => allowMenu(card.actions, armedYes ?? pickedYes),
+    [card.actions, armedYes, pickedYes],
+  );
+  const footerActions = useMemo<readonly CardAction[]>(
+    () =>
+      allow
+        ? [
+            ...card.actions.filter((action) => !allow.offered.some(({ id }) => id === action.id)),
+            { ...allow.drawn, default: true, variant: "primary" },
+          ]
+        : card.actions,
+    [card.actions, allow],
+  );
   // ⌘1 is the default wherever it sits; the rest count leftward from the
   // right edge (docs/keyboard.md).
   const choiceIndex = useMemo(
-    () => new Map(choiceOrder(card.actions).map((action, at) => [action.id, at])),
-    [card.actions],
+    () => new Map(choiceOrder(footerActions).map((action, at) => [action.id, at])),
+    [footerActions],
   );
   const messages = useShellStore((s) => s.threads[card.id]) ?? [];
   const answers = useShellStore((s) => s.cardAnswers[card.id]);
@@ -349,7 +371,7 @@ export function StackedCard({
   // does the strip on the note of a task that merges on its own. The stage's
   // draw key names the same body (`drawnBody`).
   const split = useMemo(() => factStripOf(card), [card]);
-  const body = split?.body ?? card.body;
+  const body = useMemo(() => drawnBody(card), [card]);
   // The strip's merge line is the window's to say, with the buttons it
   // describes; the strip's frame draws the rest.
   const foot = useMemo(
@@ -438,7 +460,7 @@ export function StackedCard({
   const meta = cardMetaWords(card.meta);
   const found = useCardTask(card);
   const task = firstmate ? null : found;
-  const groups = footerGroups(card.actions);
+  const groups = footerGroups(footerActions);
   const [discardOffer, askDiscard] = useState<string | null>(null);
   const offer = JSON.stringify([card.id, card.lifecycleId, card.offerId, card.currentUpdateId]);
   const discard =
@@ -606,7 +628,12 @@ export function StackedCard({
               }
               // The notice shows the reason in place of the label; a
               // screen reader on the button still hears it.
-              aria-description={actionOff ?? undefined}
+              aria-description={
+                actionOff ??
+                (allow && action.id === allow.drawn.id
+                  ? allowReachWords(allow.drawn.yes)
+                  : undefined)
+              }
               aria-disabled={unanswered && action.default ? true : undefined}
               // The offer this footer belongs to rides the click, read now.
               onClick={(event) => {
@@ -648,6 +675,12 @@ export function StackedCard({
               >
                 {button}
               </ReviewModelSplit>
+            );
+          if (allow && action.id === allow.drawn.id)
+            return (
+              <AllowSplit key="allow" cardId={card.id} menu={allow} busy={Boolean(pending)}>
+                {button}
+              </AllowSplit>
             );
           const choice = button();
           if (
@@ -820,6 +853,21 @@ export function StackedCard({
   const footer =
     card.actions.length > 0 || chat || noteDone || notesFirst ? (
       <>
+        {allow && !confirming && (
+          <span
+            data-allow-reach=""
+            role="status"
+            style={{
+              // Its own row over the buttons, however wide the card is.
+              flexBasis: "100%",
+              textAlign: "end",
+              fontSize: "var(--text-sm)",
+              color: "var(--fg-2)",
+            }}
+          >
+            {allowReachWords(allow.drawn.yes)}
+          </span>
+        )}
         {!confirming && foot?.words && !foot.closes && (
           <span
             {...{ [MERGE_CLOSES_MARK]: "" }}

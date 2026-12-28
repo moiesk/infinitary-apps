@@ -13,7 +13,6 @@ import {
   INTEGRATIONS_BROWSER_SIGN_IN_WORDS,
   INTEGRATIONS_MCP_WORDS,
   INTEGRATIONS_WORDS,
-  integrationApprovalsTitle,
   integrationApprovalTitle,
   MCP_RUNS_MAX,
   mcpOwnAppReturn,
@@ -24,6 +23,7 @@ import { serveSignInNotes } from "../helpers/mcpSignInStandIn";
 import { addedNote, NOTES_ADD_TOOL, NOTES_LIST_TITLE, SAMPLE_NOTES } from "../helpers/mcpStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
 import { serveSlack } from "../helpers/slackStandIn";
+import { askTitle, pressAllow } from "./allowMenu";
 import { cardBody } from "./frames";
 import { handoverCard, leaveSettings, offeredCard } from "./handoverCards";
 import { askFirstmate } from "./lastTurn";
@@ -245,7 +245,7 @@ test("an MCP server added from Settings by keys alone shows its own tools, and a
     await input.click();
     await input.fill(`${SPAWN_PROMPT_MARKER} ${title}`);
     await input.press("Enter");
-    const approvalTitle = integrationApprovalTitle(NOTES_LIST_TITLE, MCP_NOTES_NAME);
+    const approvalTitle = askTitle.action(title, NOTES_LIST_TITLE, MCP_NOTES_NAME);
     const approval = await approvalFor(approvalTitle);
     await expect(cardBody(page, approvalTitle).locator("body")).toContainText(MCP_NOTES_REASON);
     const evidenceDir = process.env.INFINITARY_TASK_EVIDENCE_DIR;
@@ -257,10 +257,7 @@ test("an MCP server added from Settings by keys alone shows its own tools, and a
       await regionShot(approval, join(evidenceDir, "read-approval-after.png"));
       await heroShot(app, page, { region: approval, name: "integration-action-approval" });
     }
-    await pressKey(
-      approval.getByRole("button", { name: INTEGRATION_APPROVAL_WORDS.always, exact: true }),
-      "Enter",
-    );
+    await pressAllow(approval, "always");
 
     const outcome = async (): Promise<string> =>
       page.evaluate(async (wanted) => {
@@ -280,7 +277,7 @@ test("an MCP server added from Settings by keys alone shows its own tools, and a
     ).toBe("allow");
     await input.fill(`${SPAWN_PROMPT_MARKER} ${MCP_NOTES_CHANGE_MARKER}`);
     await input.press("Enter");
-    const outwardTitle = integrationApprovalTitle(NOTES_ADD_TOOL, MCP_NOTES_NAME);
+    const outwardTitle = askTitle.action(MCP_NOTES_CHANGE_MARKER, NOTES_ADD_TOOL, MCP_NOTES_NAME);
     let outward = await approvalFor(outwardTitle);
     // A refusal runs nothing and does not turn this action into Always allowed.
     await pressKey(
@@ -314,10 +311,7 @@ test("an MCP server added from Settings by keys alone shows its own tools, and a
       if (await maximize.count()) await pressKey(maximize, "Enter");
       await regionShot(outward, join(evidenceDir, "outward-approval-after.png"));
     }
-    await pressKey(
-      outward.getByRole("button", { name: INTEGRATION_APPROVAL_WORDS.once, exact: true }),
-      "Enter",
-    );
+    await pressAllow(outward, "once");
     await expect
       .poll(async () => JSON.parse(readFileSync(notes, "utf8")).notes)
       .toContain(MCP_NOTES_REMINDER);
@@ -379,10 +373,7 @@ test("the first mate's own change on an MCP server waits for the app's card, the
     INTEGRATION_APPROVAL_WORDS.once,
   );
   expect(JSON.parse(readFileSync(notes, "utf8")).notes).not.toContain(MCP_NOTES_FIRSTMATE_REMINDER);
-  await pressKey(
-    card.getByRole("button", { name: INTEGRATION_APPROVAL_WORDS.once, exact: true }),
-    "Enter",
-  );
+  await pressAllow(card, "once");
   await expect
     .poll(async () => JSON.parse(readFileSync(notes, "utf8")).notes)
     .toContain(MCP_NOTES_FIRSTMATE_REMINDER);
@@ -415,7 +406,7 @@ test("a crewmate's change allowed for the rest of its task runs its next call wi
   await input.click();
   await input.fill(`${SPAWN_PROMPT_MARKER} ${MCP_NOTES_TWICE_MARKER}`);
   await input.press("Enter");
-  const title = integrationApprovalTitle(NOTES_ADD_TOOL, MCP_NOTES_NAME);
+  const title = askTitle.action(MCP_NOTES_TWICE_MARKER, NOTES_ADD_TOOL, MCP_NOTES_NAME);
   const card = await approval(page, title);
   // An MCP server's action is covered whole (src/core/integrations/scopes.ts).
   await expect(
@@ -444,10 +435,7 @@ test("a crewmate's change allowed for the rest of its task runs its next call wi
     await regionShot(card, join(evidenceDir, "task-allow-approval-after.png"));
     await heroShot(app, page, { region: card, name: "integration-allow-for-task" });
   }
-  await pressKey(
-    card.getByRole("button", { name: INTEGRATION_APPROVAL_WORDS.task, exact: true }),
-    "Enter",
-  );
+  await pressAllow(card, "task");
 
   await expect
     .poll(async () => JSON.parse(readFileSync(notes, "utf8")).notes, { timeout: 60_000 })
@@ -492,7 +480,7 @@ test("a crewmate's asks to one connection fold into one card, and a row unticked
   await input.click();
   await input.fill(`${SPAWN_PROMPT_MARKER} ${MCP_NOTES_THREE_MARKER}`);
   await input.press("Enter");
-  const title = integrationApprovalsTitle(MCP_NOTES_THREE.length, MCP_NOTES_NAME);
+  const title = askTitle.actions(MCP_NOTES_THREE_MARKER, MCP_NOTES_THREE.length, MCP_NOTES_NAME);
   const card = await approval(page, title);
   const frame = cardBody(page, title);
   const rows = frame.locator("[data-inf-ask-row]");
@@ -528,13 +516,7 @@ test("a crewmate's asks to one connection fold into one card, and a row unticked
     await regionShot(card, join(evidenceDir, "fold-approval-after.png"));
     await heroShot(app, page, { region: card, name: "integration-fold-asks" });
   }
-  await pressKey(
-    card.getByRole("button", {
-      name: INTEGRATION_APPROVAL_WORDS.once,
-      exact: true,
-    }),
-    "Enter",
-  );
+  await pressAllow(card, "once");
 
   await expect
     .poll(async () => JSON.parse(readFileSync(notes, "utf8")).notes, { timeout: 60_000 })

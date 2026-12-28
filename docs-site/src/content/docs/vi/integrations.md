@@ -353,6 +353,7 @@ Máy chủ có nhiều thao tác lúc đầu hiện các nhóm thu gọn dưới
 Khi thuyền phó hoặc một thủy thủ dùng một thao tác cần hỏi bạn, Infinitary đưa ra thẻ phê duyệt riêng của nó.
 Thẻ hiển thị chính xác những gì sẽ chạy, và lý do đã được đưa ra.
 Một thay đổi của thủy thủ trên GitHub, GitLab hoặc Bitbucket đang chờ bạn sẽ đến trên cùng thẻ đó, với cùng các lựa chọn, dù thủy thủ đã thực hiện nó theo cách nào.
+Các lựa chọn cho phép nằm chung trong một nút **Cho phép**, mũi tên của nút mở chúng ra ([Chọn kiểu cho phép](/vi/cards-and-decisions/#choose-which-yes)).
 
 - **Luôn cho phép tại đây**, với một thao tác thêm, thay đổi hoặc gửi ở một nơi, sẽ chạy nó, và sau đó thuyền phó, bất kỳ thủy thủ nào và các bảng của bạn chạy cùng thao tác đó ở nơi đó mà không hỏi, cho đến khi bạn gỡ bỏ nó trong Cài đặt.
   Trên GitHub, GitLab và Bitbucket, nơi đó là một dự án: xóa bất cứ thứ gì và thay đổi chính dự án vẫn cần hỏi, và thẻ của chúng không có **Luôn cho phép**. Một thay đổi ở dự án khác cũng cần hỏi, và thẻ của nó đề xuất dự án đó như một nơi riêng. Bên ngoài một dự án, nơi đó là cùng loại yêu cầu đến địa chỉ đó, chẳng hạn tạo bất kỳ kho lưu trữ nào.
@@ -374,7 +375,7 @@ Bỏ đánh dấu một hàng, và hàng đó sẽ không bao giờ chạy.
 Để thẻ sang một bên thì các yêu cầu của nó vẫn tiếp tục chờ.
 
 Một thủy thủ biết công việc của mình cần gì có thể hỏi một lần, trước khi bắt đầu.
-Thẻ của nó, **Cho phép tác vụ này dùng GitHub?**, liệt kê mỗi nơi công việc cần trên một dòng đã được đánh dấu, chẳng hạn mọi thao tác thêm hoặc thay đổi trong một dự án, với các thao tác xóa được đánh dấu riêng.
+Thẻ của nó, **Cho phép “Gắn nhãn issue cũ” dùng GitHub?**, liệt kê mỗi nơi công việc cần trên một dòng đã được đánh dấu, chẳng hạn mọi thao tác thêm hoặc thay đổi trong một dự án, với các thao tác xóa được đánh dấu riêng.
 Bỏ đánh dấu dòng bạn không muốn, rồi chọn **Cho phép trong tác vụ này**: không gì chạy khi bạn nhấn, và các yêu cầu sau đó của thủy thủ nằm trong các dòng đã đánh dấu sẽ chạy mà không hỏi trong khi tác vụ của nó, hoặc một tác vụ tiếp quản công việc của nó, còn mở.
 Mọi thứ khác vẫn cần hỏi.
 

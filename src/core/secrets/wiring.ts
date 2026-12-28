@@ -1,4 +1,5 @@
 import { dirname, join, resolve } from "node:path";
+import { askingTaskOf } from "@shared/allowMenu";
 import type { Card } from "@shared/cards";
 import { type Said, said } from "@shared/i18n/said";
 import type { SecretsInstall } from "@shared/secrets";
@@ -155,6 +156,10 @@ export function startSecrets(options: {
   const taskOpen = (task: string) =>
     !TaskService.isClosed(tasks.get(task) ?? { status: "dropped" });
   const taskTitle = (task: string) => tasks.get(task)?.title;
+  const askingTask = (task: string) => {
+    const kept = tasks.get(task);
+    return kept && askingTaskOf(kept);
+  };
   const changed = () => emit("inf:secrets:changed", {});
   const seal = host?.custody.seal;
   const secrets = new SecretsSettings({
@@ -172,6 +177,10 @@ export function startSecrets(options: {
               ...(options.approves ? { approves: options.approves } : {}),
               placedCopy: (task, computer) =>
                 placedCopyOf(tasks.get(task), computer, options.placedCopyFolder?.(computer, task)),
+              sameProject: (task, other) => {
+                const project = tasks.get(task)?.projectId;
+                return project !== undefined && tasks.get(other)?.projectId === project;
+              },
               ...(options.commandFolders
                 ? { commandFolders: () => options.commandFolders ?? [] }
                 : {}),
@@ -220,6 +229,7 @@ export function startSecrets(options: {
     taskOpen,
     taskClosedSince: (task, since) => tasks.closedSince(task, since),
     taskTitle,
+    askingTask,
     changed,
     keyBrings: (nonce) => secretBrings.keyBrings(nonce),
     ...(options.approvingComputer ? { approvingComputer: options.approvingComputer } : {}),

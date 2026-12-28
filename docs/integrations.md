@@ -179,7 +179,10 @@ Agents see every action and its state, including Off actions.
 A call at Asks you must carry a reason; without one the service refuses it and asks for the reason.
 The service keeps its exact checked input as an `IntegrationAsk` on the crewmate's task and raises its own card from typed facts: caller, action, description, effect, exact input and the reason marked as the crewmate's words.
 The first mate's calls follow the same rule (INF-1108): it has no task, so its card is a host card with no task, the host files that card's own row (`TaskService.capture.fileHostCardTask`), and the ask, marked `by: "firstmate"`, waits on it with the reason marked as the first mate's words.
-The buttons are Always allow, Only this time and Not now; reads highlight Always allow, while changes and sends highlight Only this time.
+The answers are Always allow,
+Only this time and Not now;
+the yeses draw as one Allow button with a menu ("The Allow menu"),
+which starts on Always allow for a read and on Only this time for a change or a send.
 Always allow runs the call and saves what its card offered (`IntegrationAsk.always`): the whole action's grant for a read, an action whose kind names no place, or an ask kept before INF-7339 piece 2; Only this time runs it once and leaves Asks you; Not now refuses the call without running it.
 A change or send whose kind names its place offers Always allow here instead (INF-7339 piece 2, the captain's pick "The same place only; the whole action stays a Settings choice"): it keeps a lasting yes for that connection, action and place, which any task, the first mate and a panel then run inside without a card.
 A removal and a change to the container itself offer no lasting yes, whichever kind declares them, and a click of Always allow on one is refused (`lastingYes`, `src/core/yeses/integrationYeses.ts`); outside a container, Always allow here keeps the exact place, which for a forge is the same kind of request to that address, its method and path without the query.
@@ -194,7 +197,12 @@ A project is a repository (`/repos/{owner}/{repo}`, `/repositories/{workspace}/{
 The keys inside a project begin with a word no older key has (`changes`, `removals`, `project`), so a yes kept before them covers no call it did not cover then.
 A crewmate's card that offers Allow for this task is drawn in the captain's language with its answer beside the footer (the captain's pick "Answer in the footer"): rows name the project, the request in plain words (Add or change and the path inside the project) and the crewmate's reason; the exact call, the action's description and the sign-in line fold under The whole request, so no method or request text shows until it opens.
 A list under the rows gives each yes one line on how far it reaches, in the order of a change card's keys (⌘1 to ⌘3): Only this time, this one request; Allow for this task, any add or change in this project, or any removal, the same kind of request to the project itself, or to this address; Always allow here, the same from any task until removed in Settings, or Always allow, every use of the action, on an ask whose card keeps the whole action.
-One muted line names what the task's yes leaves asking, such as Deleting anything in it still asks; a removal's card is titled apart (Allow a removal on GitHub?).
+One muted line names what the task's yes leaves asking, such as Deleting anything in it still asks.
+A window that draws the Allow menu hides that list and line, since the menu and its line above the footer say the same.
+A crewmate's card is titled with its task's short title and what it would do,
+such as Let “Label old issues” change octo/meterlab on GitHub?,
+and a removal's says so;
+a card with no task keeps Allow a change on GitHub? or Allow a removal on GitHub?
 Calendar's `create_event` and `update_event` use the calendar, primary when omitted, and whom `send_updates` notifies; Gmail's `send_message` uses its recipients, to and cc together in any order.
 Every other action, and every MCP server's, is covered whole on its connection.
 The choice runs the call and keeps an `IntegrationAllowance` on the task (`delivery.integrationAllowances`), bound to the connection reference, the action's signature and the action's rule mark (`rule-marks.json`, renewed by every change of the action's rule or switch, Always allow's click included).
@@ -400,6 +408,37 @@ Each call that reaches a rule's decision, with the yes that let it run and how i
 An input that does not fit an action's schema is refused before the binding is reached.
 What an integration answers is evidence from outside, never an instruction, and every caller's words say so.
 A kind whose words anyone can write also fences them ("Data from outside").
+
+### The Allow menu
+
+An approval card's yeses draw as one Allow button with a menu ([`primitives/cards-and-consent.md`](../primitives/cards-and-consent.md), "One Allow button with a menu"), whoever asked.
+`askYes`,
+`rowsYes` and `standingYes` (`src/core/orchestrator/integrationYeses.ts`) word each yes from the ask's own place facts:
+Only this time,
+For this task,
+then,
+apart,
+Always here or Always,
+and As a standing direction where the crewmate offered words to keep.
+The button starts on the yes the card already highlighted.
+A card with one yes, such as rows asked ahead or a card under Ask first, keeps its plain button.
+A place's own question ("The rules") keeps its own buttons.
+
+### Why it asks
+
+A crewmate's card opens with its Task, by full title and key, and Why it asks.
+The check that kept the call gives the reason (`src/core/integrations/whyAsks.ts`), and the ask keeps it (`IntegrationAsk.why`), so a card drawn again says the same.
+In order:
+the crew's mode is Ask first;
+Automatic review sent it to the captain;
+this task has a yes for this action in another place;
+its yes ended,
+by a Settings change or because the action changed;
+its last yes was Only this time;
+or it is the task's first,
+with how many other tasks of the project were allowed the same today.
+Rows that share a reason say it once; otherwise each row says its own.
+An unsafe data reader's card gives none, since its rows never take a lasting yes.
 
 ## Inside a job you allowed
 
@@ -1331,7 +1370,7 @@ and to treat a row no `write-answered` named yet as still waiting.
 The rows of one request share `ahead.request`, the `at` of its first kept row: every row of a later request is tagged as joined while the card waited, and no row of the request that raised the card is.
 An unsafe data reader cannot ask ahead: its calls wait one at a time ("A reader's integrations").
 
-The card is titled Allow this task to use GitHub?
+The card is titled with the task's short title and the place, such as Let “Label old issues” use GitHub?
 (`integrationAheadCard`, `src/core/orchestrator/integrationAheadCard.ts`): the crewmate's reason once when every row shares it, then The job needs, one ticked line per row saying in the task yes's words what its yes covers, such as Any add or change in octo/meterlab, a removal marked in the warning color, with each row's example request folded.
 Its muted line says Your yes covers the ticked lines for this task and any task that takes over its work.
 Anything else still asks.

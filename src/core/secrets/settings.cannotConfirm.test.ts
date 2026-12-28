@@ -237,7 +237,7 @@ describe("a use card on a computer that cannot confirm the person", () => {
     f.cannotConfirm();
     const use = await f.deploy();
     // A device signs Allow for this task too: here it is the one lasting allow (INF-10968's plan, part 3).
-    const offered = [SECRETS_WORDS.once, SECRETS_WORDS.deny, SECRETS_WORDS.task];
+    const offered = [SECRETS_WORDS.task, SECRETS_WORDS.once, SECRETS_WORDS.deny];
     expect(use.labels()).toEqual(offered);
 
     await f.click(SECRETS_WORDS.once, use.card());

@@ -1,0 +1,143 @@
+import type { Card } from "@shared/cards";
+import { expect, test } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { fakeBridge } from "./bridge";
+import { draftStandIn, seededHome, subscribed } from "./freshHome";
+import { bodyDrawn, inCardBody, inShown, stageAtRest } from "./stack";
+import { openSize, openWindow } from "./window";
+
+/**
+ * One Allow button with a menu of which yes (INF-18859). The captain's ask:
+ * "we should give the "allow" button a dropdown to select "which kind of
+ * yes", rather than adding more and more buttons". The approved plan: the
+ * rows run narrowest to widest, a pick starts nothing and changes the
+ * button's words and the one line above it, every window shows it, a card
+ * that no longer offers it returns to its start, and the press sends the
+ * picked yes's own action with the offer it was drawn from. Data: the host's
+ * own approval card for a task's change on GitHub.
+ */
+
+const INPUT = {
+  task: "Label the meterlab issues nobody has answered since spring",
+  shortTitle: "Label old issues",
+  reason: "Mark issue 14 stale so its reporter can answer.",
+};
+const TITLE = "Let “Label old issues” change octo/meterlab on GitHub?";
+const HELD = "Not this time.";
+
+const ONCE = { button: "Allow only this time", reach: "Covers this one request." };
+const TASK = {
+  button: "Allow for this task",
+  reach:
+    "Covers any add or change in octo/meterlab, until the task closes. Deleting anything in it still asks.",
+};
+const HERE = {
+  button: "Always allow here",
+  reach:
+    "Covers any add or change in octo/meterlab, from any task, until you remove it in Settings.",
+};
+
+const allow = () => inShown("[data-allow-split] [data-card-action-default]");
+const chevron = () => inShown("[data-allow-menu]");
+const reach = () => inShown("[data-allow-reach]").textContent?.trim();
+const row = (name: string) => page.getByRole("menuitemradio", { name });
+
+async function expectNamed(yes: { button: string; reach: string }): Promise<void> {
+  await expect.poll(() => allow().textContent).toContain(yes.button);
+  await expect.poll(reach).toBe(yes.reach);
+  expect(chevron().getAttribute("aria-label")).toContain(yes.button);
+}
+
+test("a card's yeses are one Allow button whose menu picks which one a press gives", async () => {
+  const home = subscribed(await seededHome(INPUT));
+  const listed = home["inf:cards:list"] as Card[];
+  const card = listed.find((each) => each.actions.length === 4) as Card;
+  const narrowed = listed.find((each) => each.actions.length === 3) as Card;
+  const drafts = draftStandIn([]);
+  const bridge = fakeBridge({ ...home, "inf:cards:list": [card] });
+  bridge.answer("inf:cards:seen-update", { ok: true });
+  bridge.answer("inf:cards:draft", drafts.change);
+  bridge.answer("inf:cards:act", { refusal: HELD });
+  await openSize();
+  await openWindow(bridge);
+  await bodyDrawn(TITLE);
+  await stageAtRest();
+
+  // Section: one button starts on the card's default, beside Not now, with its one line.
+  await expectNamed(ONCE);
+  expect(
+    [...inShown("[data-card-actions]").querySelectorAll("button")].filter((button) =>
+      /allow|only this time/i.test(button.textContent ?? ""),
+    ),
+  ).toEqual([allow()]);
+
+  // Section: the body's own button lines, which older windows still read, are not drawn twice.
+  expect(
+    await inCardBody(TITLE, () => {
+      const lines = document.querySelector("dl.inf-asks-buttons");
+      return lines && getComputedStyle(lines).display;
+    }),
+  ).toBe("none");
+  expect(
+    await inCardBody(TITLE, () => document.querySelector("[data-inf-ask-asks]")?.textContent),
+  ).toBe("Your last yes to this task was Only this time.");
+
+  // Section: by keyboard, the rows run narrowest to widest, the lasting one set apart, the start checked.
+  chevron().focus();
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(row("Only this time")).toHaveAttribute("aria-checked", "true");
+  const menu = page.getByRole("menu", { name: "Which yes" }).element();
+  expect(
+    [...menu.querySelectorAll('[role="menuitemradio"], [role="separator"]')].map((part) =>
+      part.getAttribute("role") === "separator"
+        ? "separator"
+        : ["Only this time", "For this task", "Always here"].find((name) =>
+            part.textContent?.startsWith(name),
+          ),
+    ),
+  ).toEqual(["Only this time", "For this task", "separator", "Always here"]);
+
+  // Section: Esc closes it and changes nothing.
+  await userEvent.keyboard("{Escape}");
+  await expect.element(row("Only this time")).not.toBeInTheDocument();
+  expect(document.activeElement).toBe(chevron());
+  await expectNamed(ONCE);
+
+  // Section: a pick by key changes the words and the line, gives focus back to the chevron and runs nothing.
+  await userEvent.keyboard("{ArrowDown}");
+  await expect.element(row("Only this time")).toBeVisible();
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  await expectNamed(TASK);
+  await expect.poll(() => document.activeElement).toBe(chevron());
+  expect(bridge.requests("inf:cards:act")).toEqual([]);
+  await expect.poll(() => bridge.requests("inf:cards:draft").at(-1)?.[1]?.allow).toBe("task");
+
+  // Section: Delete on the chevron goes back to the card's start.
+  await userEvent.keyboard("{Delete}");
+  await expectNamed(ONCE);
+  await expect.poll(() => bridge.requests("inf:cards:draft").at(-1)?.[1]?.allow).toBeNull();
+
+  // Section: a pick by pointer, and the press sends that yes's own action with the offer drawn.
+  await userEvent.click(chevron());
+  await userEvent.click(row("For this task"));
+  await expectNamed(TASK);
+  await userEvent.click(allow());
+  await expect.poll(() => bridge.requests("inf:cards:act").length).toBe(1);
+  const [cardId, actionId, , , submission] = bridge.requests("inf:cards:act")[0] ?? [];
+  expect([cardId, actionId]).toEqual([card.id, "task"]);
+  expect(submission).toMatchObject({ offerId: card.offerId });
+
+  // Section: another window's pick shows here as it arrives.
+  await expect.poll(() => bridge.requests("inf:cards:draft").at(-1)?.[1]?.allow).toBe("task");
+  bridge.push("inf:cards:draft", drafts.elsewhere(card.id, { allow: "place" }));
+  await expectNamed(HERE);
+
+  // Section: a revision that no longer offers the pick returns to the card's start.
+  bridge.push("inf:cards", [{ ...narrowed, id: card.id }]);
+  await stageAtRest();
+  await expectNamed(ONCE);
+  await userEvent.click(chevron());
+  await expect.element(row("For this task")).toBeVisible();
+  await expect.element(row("Always here")).not.toBeInTheDocument();
+  expect([...new Set(bridge.unanswered)]).toEqual([]);
+});

@@ -322,6 +322,15 @@ Nếu pull request của tác vụ đã tồn tại dưới dạng bản nháp, 
 Ngay cả khi có thay đổi mới được đẩy lên, pull request này vẫn chờ bạn nhấn nút gộp cho phiên bản hiện tại.
 Nêu tên một người trong câu trả lời sẽ yêu cầu họ rà soát chứ không đánh dấu bản nháp là sẵn sàng.
 
+## Chọn kiểu cho phép {#choose-which-yes}
+
+Khi một yêu cầu có thể được cho phép trong những khoảng thời gian khác nhau, chẳng hạn chỉ lần này hoặc đến hết tác vụ, thẻ của nó có một nút **Cho phép** duy nhất với một mũi tên nhỏ.
+Mũi tên mở menu các lựa chọn, ngắn nhất trước, mỗi lựa chọn cho biết phạm vi và khi nào kết thúc.
+Lựa chọn của bạn đổi chữ trên nút và dòng phía trên các nút, và không chạy gì cho đến khi bạn nhấn nút.
+Lựa chọn chỉ có hiệu lực trên thẻ đó, và các cửa sổ khác của bạn cũng hiện nó.
+Nhấn Delete trên mũi tên để quay lại lựa chọn mà thẻ có lúc đến.
+Trên điện thoại, mỗi lựa chọn là một nút riêng.
+
 ## Phản biện một kế hoạch {#critique-a-plan}
 
 Thẻ kế hoạch đã sẵn sàng để duyệt có nút **Phản biện** bên trái nút chính.

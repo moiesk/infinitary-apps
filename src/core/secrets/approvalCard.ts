@@ -1,3 +1,6 @@
+import { ALLOW_LINE, type AllowWhy, type AskingTask, allowWhySaid } from "@shared/allowMenu";
+import * as m from "@shared/i18n/messages.generated";
+import { wordSaid } from "@shared/i18n/said";
 import { SECRET_INSIDE_WORDS } from "@shared/secretInsideWords";
 import { secretName } from "@shared/secretNames";
 import {
@@ -38,8 +41,18 @@ type ProgramRun = {
   inside?: RunsInside;
 };
 
-/** Who asks and what runs, beside the use: the task's own title when a task asked. */
-export type SecretAsk = { task: string | null; run: SecretRun };
+/** Who asks and what runs, beside the use: the task's own title when a task asked, how its card names it and why the use waits. */
+export type SecretAsk = {
+  task: string | null;
+  run: SecretRun;
+  asker?: AskingTask;
+  why?: AllowWhy;
+};
+
+/** The task's title with its key, which the card's window links once it finds the task. */
+function askerWords(asker: AskingTask): string {
+  return asker.key ? `${asker.title} (${asker.key})` : asker.title;
+}
 
 /** The use's own secrets as prepared, then every other saved one, so the card names each as Settings does (`secretNames.secretName`). */
 /**
@@ -249,6 +262,10 @@ export function secretAllowLinesHidden(offers: "task" | "once" | "none"): string
   return `${hidden} { display:none; }${spaced}`;
 }
 
+/** The spending cap sentence, which the menu's own line above the footer says instead where a window draws it. */
+const capLine = () =>
+  `<span ${ALLOW_LINE}>${escapeCardText(SECRET_APPROVAL_CARD_WORDS.alwaysCap)} </span>`;
+
 /** One secret a card binds, as its checked rows name it: its name, reference and version. */
 export function secretCheckedLine(
   identities: SecretIdentities,
@@ -382,6 +399,8 @@ export function secretApprovalBody(
   <div class="secret-request">
     ${notice ? `<p role="status">${text(notice)}</p>` : ""}
     <dl aria-label="${text(words.listRequest)}">
+      ${ask.asker ? row(m.allowLabelTask(), text(askerWords(ask.asker))) : ""}
+      ${ask.why ? row(m.allowLabelWhy(), text(wordSaid(allowWhySaid(ask.why)) ?? "")) : ""}
       ${row(many ? words.secrets : words.secret, secrets)}
       ${what}
       ${row(words.reason(ask.task), `“${text(use.reason)}”${ask.task ? "" : `<small>${text(words.askedApp)}</small>`}`, true)}
@@ -394,7 +413,7 @@ export function secretApprovalBody(
       confirms === "nowhere"
         ? `<p class="secret-request-none">${text(words.cannotConfirm(noPassword))}</p>`
         : `<dl class="inf-asks-buttons" aria-label="${text(words.listAllows)}">${choices}</dl>
-    <p class="inf-muted">${text(`${words.keep(many)} ${offersAlways ? `${words.alwaysCap} ` : ""}${confirms === "here" ? words.confirm : words.confirmElsewhere(approvers)}`)}</p>`
+    <p class="inf-muted">${text(words.keep(many))} ${offersAlways ? capLine() : ""}${text(confirms === "here" ? words.confirm : words.confirmElsewhere(approvers))}</p>`
     }
   </div>`;
 }
@@ -404,11 +423,14 @@ export function secretAskOf(
   owner: Pick<ProtectedSecrets, "describe" | "describeBrokered">,
   request: string,
   task: string | null,
+  asker?: AskingTask,
 ): SecretAsk & { operation: string; operations?: readonly string[] } {
   const script = owner.describe(request);
   if (script)
     return {
       task,
+      ...(asker ? { asker } : {}),
+      ...(script.asks ? { why: script.asks.why } : {}),
       operation: script.operation,
       operations: script.operations,
       run: {
@@ -424,6 +446,8 @@ export function secretAskOf(
   const broker = owner.describeBrokered(request);
   return {
     task,
+    ...(asker ? { asker } : {}),
+    ...(broker?.asks ? { why: broker.asks.why } : {}),
     operation: broker?.operation ?? "",
     run: {
       kind: "service",
@@ -493,7 +517,10 @@ export function secretRowsBody(
       "</div>",
       `<ul class="secret-row-secrets" aria-label="${text(card.listSecrets)}">${secrets}</ul>`,
       `<p class="inf-ask-why">“${text(use.reason)}”</p>`,
-      `<p class="secret-row-task">${text(ask.task ? words.askedBy(ask.task) : card.askedApp)}${run.kind === "program" && run.computer ? ` · ${text(words.on(run.computer))}` : ""}</p>`,
+      `<p class="secret-row-task">${text(ask.asker ? words.askedBy(askerWords(ask.asker)) : ask.task ? words.askedBy(ask.task) : card.askedApp)}${run.kind === "program" && run.computer ? ` · ${text(words.on(run.computer))}` : ""}</p>`,
+      ask.why
+        ? `<p class="secret-row-task">${text(m.allowLabelWhy())}: ${text(wordSaid(allowWhySaid(ask.why)) ?? "")}</p>`
+        : "",
       run.kind === "program" && run.inside
         ? `<p class="secret-row-task"><b>${text(SECRET_INSIDE_WORDS.label)}</b> ${text(SECRET_INSIDE_WORDS.of(run.inside, use.secrets.length > 1))}</p>`
         : "",
@@ -543,7 +570,7 @@ export function secretRowsBody(
       confirms === "nowhere"
         ? `<p class="secret-request-none">${text(card.cannotConfirm(noPassword))}</p>`
         : `<dl class="inf-asks-buttons" aria-label="${text(card.listAllows)}">${legend}</dl>
-    <p class="inf-muted">${text(`${card.keep(many)} ${lasting && buttons.always ? `${card.alwaysCap} ` : ""}${confirms === "here" ? words.confirm : words.confirmElsewhere(approvers)}`)}</p>`
+    <p class="inf-muted">${text(card.keep(many))} ${lasting && buttons.always ? capLine() : ""}${text(confirms === "here" ? words.confirm : words.confirmElsewhere(approvers))}</p>`
     }
   </div>`;
 }

@@ -152,8 +152,10 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCardsChoice4Words());
     },
   },
-  // The shown card's review button's model menu (docs/delivery-rigor.md,
-  // "Choosing the model that reviews"): opens it, which starts nothing.
+  // The menu on the shown card's button, a review's models (docs/delivery-rigor.md,
+  // "Choosing the model that reviews") or an Allow's yeses
+  // (primitives/cards-and-consent.md, "One Allow button with a menu"): opens
+  // it, which starts nothing.
   "cards.review-model": {
     get label() {
       return m.commandCardsReviewModel();

@@ -1,3 +1,4 @@
+import type { AllowWhy } from "@shared/allowMenu";
 import type { RemoteApprovals } from "./approvals";
 import type { Evaluation, ProtectedAuthority } from "./authority";
 import {
@@ -10,6 +11,7 @@ import {
 import { canonical, sha256 } from "./custody";
 import type { EndState as Ended, UseJournal } from "./journal";
 import type { ReadAccess } from "./readAccess";
+import { intentTask } from "./requesters";
 import type { PreparedUse, UseGone } from "./requests";
 import { type PreparedSecret, preparedSecret, type SecretVault, type VaultEntry } from "./vault";
 
@@ -22,6 +24,8 @@ export type BrokerUseDescription = {
   reason: string;
   evaluation: Evaluation;
   shortReadEligible: boolean;
+  /** The task whose use waits on a card, and why it does. */
+  asks?: { task: string; why: AllowWhy };
 };
 
 /** A brokered use while it waits or runs; an approved bounded read marks it with its permission. */
@@ -68,6 +72,12 @@ export class BrokeredUses {
       authorizationCurrent: (authorityRevision: number) => boolean;
       /** Whether Always allowed applies now (`ProtectedSecretsOptions.standing`). */
       standing: () => boolean;
+      why: (
+        task: string,
+        refs: readonly string[],
+        evaluation: Evaluation,
+        request: string,
+      ) => AllowWhy | undefined;
     },
   ) {}
 
@@ -173,6 +183,11 @@ export class BrokeredUses {
       evaluation.effect === "ask" &&
       evaluation.matched.length === 0;
     const permission = shortReadEligible ? this.host.readAccess.find(key) : undefined;
+    const task = intentTask(input.id);
+    const why =
+      task && evaluation.effect === "ask" && !permission && !adapter.handsOver
+        ? this.host.why(task, refs, evaluation, request)
+        : undefined;
     const kept: KeptBroker = {
       key,
       ...(permission
@@ -190,6 +205,7 @@ export class BrokeredUses {
         reason: input.reason,
         evaluation,
         shortReadEligible,
+        ...(task && why ? { asks: { task, why } } : {}),
       },
     };
     try {

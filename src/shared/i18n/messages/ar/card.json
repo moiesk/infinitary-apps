@@ -853,7 +853,7 @@
   "cardReviewModelChevron": "اختر نموذجًا لـ {button}",
   "cardReviewModelChevronPicked": "اختر نموذجًا لـ {button}، الآن {model}. يمسحه Delete",
   "cardReviewModelHead": "{button} باستخدام",
-  "cardReviewModelNoMenu": "لا يقدّم هذا الزر قائمة نماذج الآن",
+  "cardReviewModelNoMenu": "ليس لهذا الزر قائمة الآن",
   "cardReviewModelNoRouting": "لا شيء يستطيع قراءة النماذج حيث ستجري هذه المراجعة",
   "cardReviewModelNone": "لا يوجد نموذج في هذا المستوى يمكنه تولّي هذه المراجعة الآن",
   "cardReviewModelPlanned": "خطّط لهذا",

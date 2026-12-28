@@ -390,7 +390,14 @@ Design every captain control to work from a view without waiting for a prompt or
   The top bar shows the same update notice, with this Mac's version, channel and upgrade command, and the version in its line opens that version's release page here.
   The other Mac is never asked: its own notice is about its own app.
 - A press of Only this time, or of Allow for this task when the home lists the task kind, on a Secrets use card is this Mac's own signed answer (`MacApprover`, `src/main/view/macApprover.ts`): set up as an approver, it asks this Mac's Touch ID or password and signs; otherwise it refuses with where to set it up, or, while the home cannot confirm the person, with the devices that can allow, and never sends the press (`docs/secrets.md`, "Remote decisions").
-  The window draws each use card with only the answers this Mac gives, Not now and, while it approves, Only this time and Allow for this task where the home lists it, and a line saying where the rest is answered (`MacApprover.shown`).
+  The window draws each use card with only the answers this Mac gives,
+  Not now and,
+  while it approves,
+  Only this time and Allow for this task where the home lists it,
+  and says where the rest is answered:
+  dim in the Allow menu on a card with one (`docs/secrets.md`,
+  "The Allow menu"),
+  otherwise in a line under the card (`MacApprover.shown`).
   It shapes every card so, the setup card's code and Confirm here and a key bring card's line included, in each `inf:cards` push and in the list it reads at its start or after a reload (`inf:cards:list`).
   When this Mac's standing changes it shapes the newest cards it heard again: a list read counts as of when it went out, so a push that came while it was out wins (`HeardCards`, `src/main/view/heardCards.ts`).
   Bring into Secrets on a bring that hands kept keys to its program goes the same way (`MacApprover.bring`): it carries this Mac's signed decision in `inf:secrets:bring`, or is refused here with where to set it up, and that bring's card says where while this Mac does not approve; while the home cannot confirm the person, both name the devices that can allow instead, and the card adds nothing when there are none.
@@ -655,7 +662,7 @@ a note's place (`notePlaces`),
 a button that carries the field (`choiceAttachments`),
 the Crewmate tab's files (`crewmateFiles`),
 the exact update seen (`seenUpdates`),
-shared card drafts (`cardDrafts`) and a review button's model menu (`reviewModelMenu`,
+shared card drafts (`cardDrafts`), and a review button's model menu (`reviewModelMenu`,
 which a window without it leaves undrawn so the button presses as Auto).
 Each is absent before the first welcome and whenever the latest welcome does not list its change, except that notes on a card hold for a first mate on major 16 or later and the exact update seen on major 13 or later, which no longer list those names; so the window acts as against an older first mate until it hears otherwise.
 The window on the first mate's own computer still asks its own first mate's healthcheck for the update seen and card drafts, since a command an earlier version started may run it.

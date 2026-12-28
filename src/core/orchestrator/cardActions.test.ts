@@ -14,7 +14,6 @@ import {
   allowFieldOf,
   INTEGRATION_APPROVAL_WORDS,
   type IntegrationApprovalChoice,
-  integrationApprovalsTitle,
   NOT_ALLOWED_WHY,
 } from "@shared/integrations";
 import type { IntegrationAllowance, IntegrationAsk, WriteAsk } from "@shared/writeAsk";
@@ -402,7 +401,7 @@ describe("a crewmate's integration approval card (INF-2993)", () => {
       "integration-ask-pr-a",
     ]);
     const folded = cards.find((card) => card.id === "integration-ask-pr-a");
-    expect(folded?.title).toBe(integrationApprovalsTitle(3, "GitHub"));
+    expect(folded?.title).toBe("Let “Open the proof…” take 3 actions on GitHub?");
     expect(folded?.actions.map((action) => action.label)).toEqual([
       INTEGRATION_APPROVAL_WORDS.deny,
       INTEGRATION_APPROVAL_WORDS.once,
@@ -692,7 +691,7 @@ describe("a crewmate's integration approval card (INF-2993)", () => {
     await tick();
     expect(send).not.toHaveBeenCalled();
     expect(h.supervisor.cards.get("integration-ask-pr-a")?.title).toBe(
-      integrationApprovalsTitle(2, "GitHub"),
+      "Let “Open the proof…” take 2 actions on GitHub?",
     );
   });
 });

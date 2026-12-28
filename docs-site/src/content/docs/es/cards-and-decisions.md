@@ -322,6 +322,15 @@ Si la solicitud de incorporación de cambios de la tarea ya existe como borrador
 Aunque se envíen más cambios, la solicitud espera a que hagas clic para fusionar su versión actual.
 Nombrar a alguien en una respuesta le pide una revisión; no marca el borrador como listo.
 
+## Elegir qué permiso dar {#choose-which-yes}
+
+Cuando una petición se puede permitir por distintos plazos, como solo esta vez o el resto de una tarea, su tarjeta tiene un único botón **Permitir** con una flecha pequeña.
+La flecha abre un menú con las opciones, la más corta primero, cada una con lo que abarca y cuándo termina.
+Lo que elijas cambia las palabras del botón y la línea encima de los botones, y no ejecuta nada hasta que pulses el botón.
+Vale solo en esa tarjeta, y tus otras ventanas también lo muestran.
+Pulsa Suprimir en la flecha para volver a la opción con la que llegó la tarjeta.
+En un teléfono, cada opción es su propio botón.
+
 ## Criticar un plan {#critique-a-plan}
 
 Una tarjeta de plan lista para aprobar tiene un botón **Criticar** a la izquierda de su botón principal.

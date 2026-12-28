@@ -1208,7 +1208,13 @@ The merge guard runs first: a merge or default-branch move on the task's own pro
 **One tool rule and one approval card.**
 INF-8232's plan, part 3: where a connection on Integrations calls through the sign-in that would send the write - the project's, or the named host's (`sendingSignIn`) - and has a `write` action, found by the sign-in store's key it declares (`IntegrationConnection.forgeSignIn`, `forgeSignInKey`, `IntegrationsService.connectionSending`) rather than by a kind or an id, a plain kept write - a JSON call with no release file and no validation effect, by a task that is no unsafe data reader - becomes a request to that connection's `write` (`cover`'s `through`, `askThrough` in `keptWriteThrough.ts`).
 The integrations service answers it as it answers the same call through the integrations command (`docs/integrations.md`, "The rules"): the Settings rule, Always allow here, Allow for this task and, when it is on, the model screen let it run with no card; otherwise it joins that connection's approval card, or raises one, with the crewmate's `reason`, which `github_write` then requires and refuses unsent without.
-The card offers Only this time, Allow for this task, Always allow here where the place allows it, and Not now; the crewmate emits no card of its own and hears the outcome once (`write-answered`), so a write `github_write` holds gets the same answer from either tool.
+The card offers Not now and one Allow button whose menu holds Only this time,
+For this task and,
+where the place allows it,
+Always here (`docs/integrations.md`,
+"The Allow menu");
+the crewmate emits no card of its own and hears the outcome once (`write-answered`),
+so a write `github_write` holds gets the same answer from either tool.
 The crew's mode applies before any yes, as it does to the integrations command: under Ask first the card offers Only this time and Not now alone and a yes in words passes nothing, and under Automatic review the reviewer reads the write before a yes in words lets it go (`docs/integrations.md`, "The crew's mode").
 A shipping task's write on its own project is not held:
 `github_write` sends it at once,

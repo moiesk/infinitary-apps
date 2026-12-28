@@ -96,6 +96,24 @@ export class TaskUses {
     return this.allowances.has(id);
   }
 
+  /**
+   * Which of the task's allowances comes near a run it does not cover, for the
+   * card's Why it asks: the same secrets at a record since replaced, other
+   * secrets on that computer, or the same secrets on another one.
+   */
+  misses(
+    task: string,
+    computer: string | undefined,
+    refs: readonly string[],
+  ): "replaced" | "other-secret" | "other-computer" | undefined {
+    if (this.holds(task, refs, computer)) return "replaced";
+    if (this.kept(task, computer)) return "other-secret";
+    const elsewhere = [...this.allowances.values()].some(
+      (kept) => kept.task === task && refs.every((ref) => kept.secrets.some((o) => o.ref === ref)),
+    );
+    return elsewhere ? "other-computer" : undefined;
+  }
+
   list(): TaskUse[] {
     return [...this.allowances.values()].map((kept) => structuredClone(kept));
   }

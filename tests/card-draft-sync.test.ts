@@ -90,7 +90,7 @@ type Home = ReturnType<typeof home>;
 type Clock = ReturnType<typeof clock>;
 
 class Window {
-  local: DraftLocal = { answers: null, words: null, notes: null };
+  local: DraftLocal = { answers: null, words: null, notes: null, allow: null };
   reachable = true;
   /** Live frames reach this window after the answer to its own request, as two routes over the link may. */
   liveAfterAnswer = false;
@@ -127,6 +127,7 @@ class Window {
           answers: [...answers.values()],
           words: parts.words ?? this.local.words,
           notes: parts.notes ?? this.local.notes,
+          allow: parts.allow === undefined ? this.local.allow : parts.allow,
         };
       },
       send: (cardId, change) => {
@@ -275,6 +276,7 @@ describe("DraftSync", () => {
       answers: [pick("format", "csv"), pick("when", "monthly")],
       words: null,
       notes: null,
+      allow: null,
     };
     restarted.welcome();
     await settle();

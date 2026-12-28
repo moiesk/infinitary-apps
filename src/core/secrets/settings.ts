@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { AskingTask } from "@shared/allowMenu";
 import type { Card } from "@shared/cards";
 import type { RestartLock } from "@shared/channels/secrets";
 import { HOME } from "@shared/deviceNames";
@@ -160,6 +161,8 @@ export type SecretsSettingsOptions = {
   started?: (task: string, request: string, consent?: SecretUseConsent) => void;
   /** A task's title, so the approval card says which task asks and the page which task last used a secret. */
   taskTitle?: (task: string) => string | undefined;
+  /** The same task as a card's title and its Task row name it. */
+  askingTask?: (task: string) => AskingTask | undefined;
   /** Where the asks waiting for the captain are kept across a restart (`SecretAskBook`); none keeps them in memory. */
   asksFile?: string;
   /**

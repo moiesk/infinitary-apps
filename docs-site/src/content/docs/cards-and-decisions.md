@@ -322,6 +322,15 @@ If the task’s pull request already exists as a draft, **Send for review only**
 Even after another push, this pull request waits for you to click Merge on its current version.
 A reply naming a reviewer asks that person for review; it does not mark the draft ready.
 
+## Choose which yes
+
+When a request can be allowed for different lengths of time, such as only this time or the rest of a task, its card has one **Allow** button with a small arrow.
+The arrow opens a menu of the choices, shortest first, each with what it covers and when it ends.
+Your choice changes the button's words and the line above the buttons, and runs nothing until you press the button.
+It holds on that card only, and your other windows show it too.
+Press Delete on the arrow to go back to the choice the card came with.
+On a phone, each choice is its own button.
+
 ## Critique a plan
 
 A plan card that is ready to approve has a **Critique** button left of its main button.

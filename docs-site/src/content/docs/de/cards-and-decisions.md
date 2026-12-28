@@ -322,6 +322,15 @@ Besteht der Pull Request der Aufgabe bereits als Entwurf, markiert **Nur zum Rev
 Auch nach einem weiteren Push wartet dieser Pull Request darauf, dass du die aktuelle Version per Klick zum Zusammenführen freigibst.
 Nennst du in einer Antwort eine Person für das Review, wird sie angefragt. Der Entwurf bleibt ein Entwurf.
 
+## Die Erlaubnis wählen {#choose-which-yes}
+
+Wenn sich eine Anfrage unterschiedlich lange erlauben lässt, etwa nur dieses Mal oder für den Rest einer Aufgabe, hat ihre Karte einen einzigen Knopf zum **Erlauben** mit einem kleinen Pfeil.
+Der Pfeil öffnet ein Menü der Möglichkeiten, die kürzeste zuerst, jede mit dem, was sie abdeckt und wann sie endet.
+Deine Wahl ändert die Worte auf dem Knopf und die Zeile über den Knöpfen und startet nichts, bis du den Knopf drückst.
+Sie gilt nur auf dieser Karte, und deine anderen Fenster zeigen sie auch.
+Drück Entf auf dem Pfeil, um zu der Wahl zurückzukehren, mit der die Karte kam.
+Auf einem Telefon ist jede Möglichkeit ein eigener Knopf.
+
 ## Einen Plan kritisieren lassen {#critique-a-plan}
 
 Eine Plankarte, die bereit zur Freigabe ist, hat links neben ihrem Hauptknopf einen Knopf **Kritik**.

@@ -16,6 +16,7 @@ export function draftStandIn(seed: readonly CardDraft[]) {
     ...(change.words !== undefined ? ["words"] : []),
     ...(change.notes !== undefined ? ["notes"] : []),
     ...(change.reviewModel !== undefined ? ["reviewModel"] : []),
+    ...(change.allow !== undefined ? ["allow"] : []),
   ];
   const change = (cardId: string, asked: CardDraftChange): { draft: CardDraft } => {
     const held = drafts.get(cardId) ?? emptyDraft(cardId);
@@ -25,12 +26,14 @@ export function draftStandIn(seed: readonly CardDraft[]) {
     const answers = new Map(held.answers.map((answer) => [answer.name, answer]));
     for (const answer of asked.answers ?? [])
       if (!newer(`answer:${answer.name}`)) answers.set(answer.name, answer);
-    const { reviewModel: heldPick, ...rest } = held;
+    const { reviewModel: heldPick, allow: heldYes, ...rest } = held;
     const pick =
       asked.reviewModel !== undefined && !newer("reviewModel") ? asked.reviewModel : heldPick;
+    const allow = asked.allow !== undefined && !newer("allow") ? asked.allow : heldYes;
     const draft: CardDraft = {
       ...rest,
       ...(pick ? { reviewModel: pick } : {}),
+      ...(allow ? { allow } : {}),
       revision,
       answers: [...answers.values()],
       words: asked.words !== undefined && !newer("words") ? asked.words : held.words,

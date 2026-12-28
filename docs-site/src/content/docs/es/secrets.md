@@ -93,9 +93,10 @@ Pídele uno, y te trae una tarjeta, como «Abrir Despliegue del sitio web en Sec
 
 ## Permitir un uso {#allow-a-use}
 
-Cuando un tripulante quiere usar un secreto, Infinitary pone una tarjeta, como «¿Dar la clave de App Store Connect a python3?», con la tarea que lo pidió encima del título.
+Cuando un tripulante quiere usar un secreto, Infinitary pone una tarjeta titulada con la tarea que lo pide, como «¿Permitir que “Publicar la versión” use clave de App Store Connect?».
 La tarjeta dice exactamente qué lo recibiría:
 
+- **Por qué pregunta**: por qué se te pregunta ahora, como el primer uso del secreto en esta tarea.
 - **Secreto**: cada secreto, y el nombre con el que lo recibe el programa.
 - **Ejecuta**: el comando exacto.
 - **Se ejecuta en**: el contenedor propio de la tarea, cuando sus comandos [se ejecutan en uno](/es/projects/#working-copies).
@@ -115,7 +116,8 @@ Luego elige:
   Solo se ofrece en Infinitary en la computadora donde vive tu primer oficial.
 - **Ahora no** lo rechaza, y la próxima ejecución vuelve a preguntar.
 
-Una línea encima de los botones dice hasta dónde llega cada uno.
+Las opciones que permiten comparten un único botón **Permitir**, que empieza en **Permitir para esta tarea** cuando la tarjeta lo ofrece; su flecha abre las demás ([Elegir qué permiso dar](/es/cards-and-decisions/#choose-which-yes)).
+La línea encima del botón dice hasta dónde llega la que nombra.
 
 Cada permiso te pide confirmar primero: en una Mac con Touch ID o tu contraseña, en Linux con tu contraseña, y en Windows con Windows Hello o tu contraseña de Windows.
 Donde Windows Hello está configurado, Windows te pide tu cara, tu huella o tu PIN en lugar de tu contraseña.

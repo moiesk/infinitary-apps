@@ -322,6 +322,15 @@ Si la demande de tirage de la tâche existe déjà à l’état de brouillon, **
 Même après un nouveau push, cette demande attend que vous cliquiez pour fusionner sa version actuelle.
 Nommer une personne dans une réponse lui demande une revue, sans marquer le brouillon comme prêt.
 
+## Choisir quelle autorisation donner {#choose-which-yes}
+
+Quand une demande peut être autorisée pour des durées différentes, comme seulement cette fois ou le reste d’une tâche, sa carte a un seul bouton **Autoriser** avec une petite flèche.
+La flèche ouvre un menu des choix, le plus court d’abord, chacun avec ce qu’il couvre et quand il prend fin.
+Ton choix change les mots du bouton et la ligne au-dessus des boutons, et ne lance rien tant que tu n’appuies pas sur le bouton.
+Il vaut sur cette carte seulement, et tes autres fenêtres le montrent aussi.
+Appuie sur Suppr sur la flèche pour revenir au choix avec lequel la carte est arrivée.
+Sur un téléphone, chaque choix a son propre bouton.
+
 ## Faire critiquer un plan {#critique-a-plan}
 
 Une carte de plan prête à approuver a un bouton **Critiquer** à gauche de son bouton principal.

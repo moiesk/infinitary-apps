@@ -1,16 +1,18 @@
 import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import { hostPlatform } from "../../src/core/platform";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { SECRET_DEVICE_WORDS, SECRETS_WORDS } from "../../src/shared/secrets";
 import { scratchDir } from "../helpers/scratchDirs";
+import { allowButton, askTitle, expectYeses, pressAllow } from "./allowMenu";
 import type { LaunchedApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { heroShot, regionShot, windowShot } from "./pictures";
 import { joinByLink } from "./replacedPage";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
-import { shownCard, shownEntry } from "./stack";
+import { showCard, shownCard, shownEntry } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
 import { pressKey } from "./windowKeys";
 
@@ -140,16 +142,24 @@ test("an approving Mac's window allows a task's series of seven runs with one pr
       await expect(card.getByRole("button", { name: SECRETS_WORDS.task, exact: true })).toBeVisible(
         { timeout: 30_000 },
       );
-      await expect(
-        card.getByRole("button", { name: SECRETS_WORDS.always, exact: true }),
-      ).toBeVisible();
+      await expectYeses(card, ["once", "task", "always"]);
+      // A pick shows in every window of the home, whichever window made it (INF-18856's approved plan).
+      const title = askTitle.secret(TASK.title, LABEL);
+      await showCard(pro.page, title);
+      const atHome = shownCard(pro.page, title);
+      const names = (shown: Locator, words: string) =>
+        expect(shown.getByRole("button", { name: words, exact: true })).toBeVisible();
+      await allowButton(card, "once");
+      await names(atHome, m.allowButtonOnce());
+      await allowButton(atHome, "task");
+      await names(card, SECRETS_WORDS.task);
       await regionShot(shownEntry(win.page), test.info().outputPath("window-task-card.png"));
       await heroShot(win.app, win.page, {
         region: shownEntry(win.page),
         name: "secret-task-yes-on-devices",
         dir: test.info().outputPath("hero"),
       });
-      await pressKey(card.getByRole("button", { name: SECRETS_WORDS.task, exact: true }), "Enter");
+      await pressAllow(card, "task");
       await expect.poll(runs, { timeout: 30_000 }).toEqual(["--run-1"]);
       for (let n = 2; n <= 7; n++) expect(["executing", "completed"]).toContain(await run(TASK, n));
       // Runs 2-7 start once the run before has begun, so two can note in either order.
