@@ -81,6 +81,7 @@ The app draws both from answers the crewmate makes up, so no picture is a captur
 5. Both are held to the registry's own check, then saved in the folder, or neither is.
 
 The samples file is JSON: `reads` with each read's name and `answer`, `store` with a value for each key, and `integrations` with each call's `name`, `action` and `answer`.
+An integration's `name` is the one the manifest asks for, so it may be one the app holds as the captain's; the share check reads it in the manifest.
 A read's `args`, or a call's `input`, keeps an entry to that exact ask.
 
 On the first mate's computer, a task in no project has this side of `capture_panel`, and so does one on the person's own panels.

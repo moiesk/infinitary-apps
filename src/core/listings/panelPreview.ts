@@ -117,7 +117,9 @@ function wordsOf(value: unknown, label = ""): string[] {
 async function personal(samples: PanelSamples, host: PanelPreviewHost): Promise<string[]> {
   const login = host.login()?.toLowerCase();
   const held = (await host.held()).filter(({ value }) => value.toLowerCase() !== login);
-  return guardMatches(wordsOf(samples).join("\n"), held)
+  // The names of what it calls are the manifest's, which `undeclared` holds them to and the share check reads.
+  const integrations = samples.integrations.map(({ name: _name, ...rest }) => rest);
+  return guardMatches(wordsOf({ ...samples, integrations }).join("\n"), held)
     .filter(({ kind, text }) => kind !== "email address" || !EXAMPLE_EMAIL.test(text))
     .map(({ kind, text }) => SAY.held(text, kind));
 }

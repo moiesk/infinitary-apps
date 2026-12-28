@@ -15,7 +15,11 @@ vi.mock("../utilityQos", async (importOriginal) =>
 // tests/e2e/share-from-app.spec.ts's; what these hold is all that window is ever handed.
 
 const MADE_UP = { reads: [{ read: "tasks.board", answer: { note: "Water the plants" } }] };
-const HELD: HeldIdentifier[] = [{ kind: "project", value: "Bluebird ledger" }];
+// A server the person added is held by the name they gave it, which a panel's manifest asks for it by.
+const HELD: HeldIdentifier[] = [
+  { kind: "project", value: "Bluebird ledger" },
+  { kind: "connection name", value: "Linear" },
+];
 const NAMES = ["preview-dark.png", "preview-light.png"];
 
 let root: string;
@@ -119,6 +123,13 @@ describe("a panel's pictures from made-up answers", () => {
       "a Windows home folder",
       { store: { from: "C:\\Users\\mira\\notes.txt" } },
       "home-folder path",
+    ],
+    [
+      "a connection's name in an answer",
+      {
+        integrations: [{ name: "Linear", action: "list_issues", answer: { text: "From Linear" } }],
+      },
+      "Linear",
     ],
     ["a real email address", { store: { from: "mira@northwind.io" } }, "mira@northwind.io"],
     ["a key", { store: { token: `ghp_${"a1B2c3D4e5F6".repeat(3)}` } }, "a key"],
