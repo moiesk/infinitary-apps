@@ -329,7 +329,7 @@ A seta abre um menu com as opções, a mais curta primeiro, cada uma com o que c
 Sua escolha muda as palavras do botão e a linha acima dos botões, e não executa nada até você apertar o botão.
 Ela vale só naquele cartão, e suas outras janelas também a mostram.
 Aperte Delete na seta para voltar à opção com que o cartão chegou.
-No celular, cada opção tem seu próprio botão.
+Nos apps para iPhone, iPad e Android, cada opção tem seu próprio botão.
 
 ## Pedir uma crítica de um plano {#critique-a-plan}
 

@@ -26,6 +26,7 @@ const TASK = "release-task";
 const OTHER = "nightly-task";
 const KEY = "release-key";
 const SECOND = "store-key";
+const UNUSED = "mail-key";
 
 async function fixture() {
   const custody = disposableCustody();
@@ -142,10 +143,10 @@ async function fixture() {
       const [kept] = (await settings.view()).allowances ?? [];
       await settings.action({ kind: "end-allowance", id: kept?.id ?? "" });
     },
-    askEachTime: async () => {
+    askEachTime: async (ref = KEY) => {
       const owner = (await settings.ready())?.protected;
       const proposal = owner?.proposeAuthority({
-        rules: [{ id: "ask-release", effect: "ask", secret: KEY }],
+        rules: [{ id: "ask-release", effect: "ask", secret: ref }],
         devices: [],
       });
       if (!owner || !proposal) throw new Error("No proposal.");
@@ -225,8 +226,11 @@ describe("Why a Secrets card says it asks", () => {
     await beside.program([KEY, SECOND]);
     await beside.press(forTask);
     await beside.save(KEY);
+    // A rule saved for a secret this task never used changes nothing about its yes.
+    await beside.save(UNUSED);
+    await beside.askEachTime(UNUSED);
     expect(await beside.program([KEY, SECOND])).toBe(REPLACED);
-    // A newer yes to the new value is the one the next card speaks of.
+    // A newer Only this time ends that reason, and the card speaks of the yes the task still holds.
     await beside.press(once);
     expect(await beside.program([KEY, SECOND])).toBe(OTHER_SECRET);
 
@@ -254,8 +258,10 @@ describe("Why a Secrets card says it asks", () => {
     expect(await f.program()).toBe("You set this secret to ask each time in Settings.");
   });
 
-  it("says only that the yes ended after Always is switched off, and after a restart", async () => {
+  it("says only what is saved after Always is switched off, and after a restart", async () => {
     const switched = await fixture();
+    await switched.program();
+    await switched.press(once);
     await switched.program();
     await switched.press(always);
     await switched.alwaysOff();
@@ -266,5 +272,12 @@ describe("Why a Secrets card says it asks", () => {
     await restarted.press(once);
     restarted.restart();
     expect(await restarted.program()).toBe(ENDED);
+
+    const replaced = await fixture();
+    await replaced.program([KEY, SECOND]);
+    await replaced.press(forTask);
+    await replaced.save(KEY);
+    replaced.restart();
+    expect(await replaced.program([KEY, SECOND])).toBe(OTHER_SECRET);
   });
 });

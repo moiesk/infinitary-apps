@@ -56,7 +56,10 @@ test("an approving Mac's window allows a task's series of seven runs with one pr
     privateKey: pair.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"),
     publicKey: pair.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
   };
-  const pro = await launchSecrets({ env: { INFINITARY_DEVICE_NAME: PRO } });
+  const policyDir = scratchDir("secrets-window-task-series-policy-");
+  const pro = await launchSecrets({
+    env: { INFINITARY_DEVICE_NAME: PRO, INFINITARY_MANAGED_POLICY_DIR: policyDir },
+  });
   let air: LaunchedApp | undefined;
   try {
     const confirmations = (app: LaunchedApp["app"]) =>
@@ -189,6 +192,7 @@ test("an approving Mac's window allows a task's series of seven runs with one pr
 
     // INF-18856's approved plan: a revision that no longer offers the pick goes back to the card's start.
     await test.step("a pick a revision no longer offers goes back to the start in both windows", async () => {
+      await showCard(pro.page, askTitle.secret(OTHER.title, LABEL));
       const [there, here] = [shownEntry(win.page), shownEntry(pro.page)];
       const names = (words: string) =>
         Promise.all(
@@ -198,7 +202,18 @@ test("an approving Mac's window allows a task's series of seven runs with one pr
         );
       await allowButton(there, "always");
       await names(SECRETS_WORDS.always);
-      // A third task's run joins the card, which then offers no Always.
+      // The administrator of the home's computer turns Always allowed off, and the next run to join draws the card again.
+      writeFileSync(
+        join(policyDir, "managed-policy.json"),
+        JSON.stringify({ disableSecretsWithoutAsking: true }),
+      );
+      await expect
+        .poll(
+          async () =>
+            (await pro.page.evaluate(() => window.infinitary.secrets.view())).alwaysOff === true,
+          { timeout: 40_000 },
+        )
+        .toBe(true);
       expect(await run(THIRD, 9)).toBe("waiting");
       await names(m.secretsAllowEachTask());
       expect(runs()).toHaveLength(7);

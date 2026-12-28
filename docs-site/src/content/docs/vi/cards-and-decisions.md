@@ -329,7 +329,7 @@ Mũi tên mở menu các lựa chọn, ngắn nhất trước, mỗi lựa chọ
 Lựa chọn của bạn đổi chữ trên nút và dòng phía trên các nút, và không chạy gì cho đến khi bạn nhấn nút.
 Lựa chọn chỉ có hiệu lực trên thẻ đó, và các cửa sổ khác của bạn cũng hiện nó.
 Nhấn Delete trên mũi tên để quay lại lựa chọn mà thẻ có lúc đến.
-Trên điện thoại, mỗi lựa chọn là một nút riêng.
+Trong các ứng dụng cho iPhone, iPad và Android, mỗi lựa chọn là một nút riêng.
 
 ## Phản biện một kế hoạch {#critique-a-plan}
 

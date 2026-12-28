@@ -894,8 +894,9 @@ a secret set to ask every time;
 and an allowance that ended.
 That an earlier yes was Only this time,
 was ended in Settings or lost a replaced secret is known until the app restarts,
-since nothing saves it;
-after a restart the card says “Your earlier yes to this task has ended.”
+since nothing saves it.
+After a restart the card says “Your yes to this task covered another secret.” while the task still holds a yes to other secrets,
+and otherwise “Your earlier yes to this task has ended.”
 
 ### Always allowed
 

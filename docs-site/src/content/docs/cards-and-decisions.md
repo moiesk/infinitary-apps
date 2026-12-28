@@ -329,7 +329,7 @@ The arrow opens a menu of the choices, shortest first, each with what it covers 
 Your choice changes the button's words and the line above the buttons, and runs nothing until you press the button.
 It holds on that card only, and your other windows show it too.
 Press Delete on the arrow to go back to the choice the card came with.
-On a phone, each choice is its own button.
+In the iPhone, iPad and Android apps, each choice is its own button.
 
 ## Critique a plan
 

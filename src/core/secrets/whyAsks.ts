@@ -39,8 +39,10 @@ export class PastYeses {
     return rest.every((one) => one === first) ? first : undefined;
   }
 
-  clear(): void {
-    this.held.clear();
+  /** This secret was set to Always allowed, a yes newer than every task's note about it. */
+  always(ref: string): void {
+    for (const held of [...this.held.keys()])
+      if ((JSON.parse(held) as [string, string])[1] === ref) this.held.delete(held);
   }
 
   private note(task: string, refs: readonly string[], how: PastYes): void {

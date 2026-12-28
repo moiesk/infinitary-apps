@@ -1358,11 +1358,12 @@ export class ProtectedSecrets implements SecretsBackend {
       if (!ready || !(await this.custodyCurrent())) return "unavailable";
       if (!(await authorize(ready))) return "refused";
       try {
+        const allowed = ready.authority.authority.alwaysAllowed ?? [];
         const saved = await ready.authority.save(authority);
         if (saved === "stored") {
           this.endReadAccess();
-          // The yes just pressed may have been this setting, so none reads as one use any more.
-          this.pastYeses.clear();
+          for (const ref of ready.authority.authority.alwaysAllowed ?? [])
+            if (!allowed.includes(ref)) this.pastYeses.always(ref);
         }
         return saved;
       } catch (error) {

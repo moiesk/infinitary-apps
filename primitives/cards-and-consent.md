@@ -174,7 +174,7 @@ and an agent's card that sets it is refused.
 - **The press** sends the picked action's own id with the offer it was drawn from; `CardActions` refuses one from an older drawing as `action-changed`, whatever the card offers now.
 - **A yes left out** by a setting, a policy or the computer the card is read on stays as a dim row with why (`without`); any other yes the card cannot offer has no row.
 - **One yes** draws as a plain button, with the same line above it only where a dim row stands beside it.
-- **Older windows and phones** read the same actions as separate buttons, with the body's own lines on their reach; a window that draws the menu hides those lines (`ALLOW_LINES_HIDDEN`).
+- **Older windows and the phone apps** read the same actions as separate buttons, with the body's own lines on their reach; a window that draws the menu hides those lines (`ALLOW_LINES_HIDDEN`).
 
 A merge, an action gate's question, a crewmate's own consent card, a site sign-in and a place's own question keep their buttons: their choices differ in what happens, not in how long one yes lasts.
 [`allowMenu.bounded.test.ts`](../src/core/orchestrator/allowMenu.bounded.test.ts) runs every set of the three kinds Only this time, For this task and Always, with no dim row,

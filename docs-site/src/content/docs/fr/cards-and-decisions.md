@@ -329,7 +329,7 @@ La flèche ouvre un menu des choix, le plus court d’abord, chacun avec ce qu�
 Ton choix change les mots du bouton et la ligne au-dessus des boutons, et ne lance rien tant que tu n’appuies pas sur le bouton.
 Il vaut sur cette carte seulement, et tes autres fenêtres le montrent aussi.
 Appuie sur Suppr sur la flèche pour revenir au choix avec lequel la carte est arrivée.
-Sur un téléphone, chaque choix a son propre bouton.
+Dans les apps pour iPhone, iPad et Android, chaque choix a son propre bouton.
 
 ## Faire critiquer un plan {#critique-a-plan}
 

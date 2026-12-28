@@ -1,8 +1,11 @@
 import type { Card } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
+import { IN_BROWSER_ATTRIBUTE } from "@shared/platform";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { draftStandIn, seededHome, subscribed } from "./freshHome";
+import { speak } from "./languageSweep";
 import { bodyDrawn, inCardBody, inShown, stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
 
@@ -23,6 +26,7 @@ const INPUT = {
   reason: "Mark issue 14 stale so its reporter can answer.",
 };
 const TITLE = "Let “Label old issues” change octo/meterlab on GitHub?";
+const PHONE = { width: 393, height: 852 };
 const HELD = "Not this time.";
 
 const ONCE = { button: "Allow only this time", reach: "Covers this one request." };
@@ -48,7 +52,9 @@ async function expectNamed(yes: { button: string; reach: string }): Promise<void
   expect(chevron().getAttribute("aria-label")).toContain(yes.button);
 }
 
-test("a card's yeses are one Allow button whose menu picks which one a press gives", async () => {
+test("a card's yeses are one Allow button whose menu picks which one a press gives", {
+  timeout: 90_000,
+}, async () => {
   const home = subscribed(await seededHome(INPUT));
   const listed = home["inf:cards:list"] as Card[];
   const card = listed.find((each) => each.actions.length === 4) as Card;
@@ -140,4 +146,43 @@ test("a card's yeses are one Allow button whose menu picks which one a press giv
   await expect.element(row("For this task")).toBeVisible();
   await expect.element(row("Always here")).not.toBeInTheDocument();
   expect([...new Set(bridge.unanswered)]).toEqual([]);
+
+  // Section: a paired phone's browser draws the same button and menu inside its width, in every language's words.
+  await userEvent.keyboard("{Escape}");
+  await expect.element(row("For this task")).not.toBeInTheDocument();
+  document.documentElement.setAttribute(IN_BROWSER_ATTRIBUTE, "");
+  await page.viewport(PHONE.width, PHONE.height);
+  await expect
+    .element(page.getByRole("tab", { name: m.phoneTabHome(), exact: true }))
+    .toBeVisible();
+  bridge.push("inf:cards", [card]);
+  bridge.push("inf:cards:draft", drafts.elsewhere(card.id, { allow: "place" }));
+  await stageAtRest();
+  await expectNamed(HERE);
+  const outside = (part: Element) => {
+    const box = part.getBoundingClientRect();
+    return box.left < 0 || box.right > PHONE.width || box.top < 0 || box.bottom > PHONE.height;
+  };
+  for (const tag of [...m.CATALOG_LANGUAGES, "en-XA"]) {
+    speak(tag);
+    await expect
+      .poll(() => chevron().getAttribute("aria-label"))
+      .toContain(m.integrationsAskAlwaysHere());
+    await stageAtRest();
+    const [words, arrow] = [allow().getBoundingClientRect(), chevron().getBoundingClientRect()];
+    expect(outside(inShown("[data-allow-split]")), tag).toBe(false);
+    expect(allow().scrollWidth, tag).toBeLessThanOrEqual(allow().clientWidth);
+    expect(Math.abs(words.top - arrow.top), tag).toBeLessThanOrEqual(1);
+    expect(Math.abs(words.bottom - arrow.bottom), tag).toBeLessThanOrEqual(1);
+    await userEvent.click(chevron());
+    const menu = page.getByRole("menu", { name: m.allowMenuHead(), exact: true });
+    await expect.element(menu).toBeVisible();
+    await expect.poll(() => outside(menu.element()), { message: tag }).toBe(false);
+    for (const part of [menu, ...menu.getByRole("menuitemradio").all()].map((one) => one.element()))
+      expect(part.scrollWidth, tag).toBeLessThanOrEqual(part.clientWidth);
+    await userEvent.keyboard("{Escape}");
+    await expect.element(menu).not.toBeInTheDocument();
+  }
+  speak("en");
+  expect(document.documentElement.scrollWidth).toBe(PHONE.width);
 });
