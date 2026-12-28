@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { previewRefusal } from "../../scripts/registry/inside.mjs";
 import { pngSize } from "../../scripts/registry/pictures.mjs";
+import { PersonalStore } from "../../src/core/personal/personalStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
@@ -56,8 +57,10 @@ import { pressKey, runFromSearch } from "./windowKeys";
  */
 
 const CLOCK = "tests/fixtures/personal-skills/tokyo-clock";
-/** The person's own tasks: the open-work fixture panel draws a title that starts "Private" in red. */
+/** The person's own tasks, stored note and integration's answer, each of which the open-work fixture panel draws in red. */
 const OWN_TASKS = ["Private: call the clinic", "Private: the offer"] as const;
+const OWN_NOTE = "Private: the door code";
+const OWN_COUNT = "The stand-in holds 2 items.";
 /** Made up, in the shape of a GitHub token. */
 const PLANTED = `ghp_${"a1B2c3D4e5F6".repeat(3)}`;
 const evidence = process.env.INFINITARY_TASK_EVIDENCE_DIR;
@@ -80,6 +83,7 @@ async function open(
     clock?: Record<string, string>;
     listings?: string;
     seed?: (userDataDir: string) => void;
+    env?: Record<string, string>;
   } = {},
 ) {
   const userDataDir = scratchDir("infinitary-share-app-");
@@ -115,6 +119,7 @@ async function open(
       ...started.env,
       ...SHORT_TICK,
       ...(options.listings ? { INFINITARY_LISTINGS_URL: options.listings } : {}),
+      ...options.env,
     },
     prepareHome: contributionHome(started.owners),
   });
@@ -281,7 +286,13 @@ test("Share on a panel's row publishes it on the click and says when it is live"
 
 test("a panel full of the person's own work is shared with pictures that show none of it", async () => {
   test.setTimeout(180_000);
+  const standIn = scratchDir("infinitary-share-stand-in-");
+  writeFileSync(
+    join(standIn, "items.jsonl"),
+    `${JSON.stringify({ id: "a", summary: "First" })}\n${JSON.stringify({ id: "b", summary: "Second" })}\n`,
+  );
   const { page, hub, userDataDir } = await open({
+    env: { INFINITARY_STAND_IN_INTEGRATION: standIn },
     seed: (dir) => {
       seedPersonalWorkspace(dir, "tests/fixtures/panel-cards/open-work", "open-work");
       const db = openDatabase(dir);
@@ -289,13 +300,18 @@ test("a panel full of the person's own work is shared with pictures that show no
         const tasks = new TaskService({ db, strict: true });
         for (const [at, title] of OWN_TASKS.entries())
           seedTask(tasks, { id: `own-${at}`, title, status: "queued", startPolicy: "on-request" });
+        new PersonalStore(db).set("open-work", "note", OWN_NOTE);
       } finally {
         db.close();
       }
     },
   });
-  // The panel as it runs holds the person's own tasks, so a picture of it would be red.
-  await expect(panelBody(page, "open-work").locator("body")).toContainText(OWN_TASKS[0]);
+  // The panel calls its integration once as it opens, which runs unasked only under this rule.
+  await page.evaluate(() => window.infinitary.integrations.rule("stand-in", "count_items", true));
+  await page.reload();
+  // The panel as it runs holds the person's own tasks, note and count, so a picture of it would be red.
+  const live = panelBody(page, "open-work").locator("body");
+  for (const own of [...OWN_TASKS, OWN_NOTE, OWN_COUNT]) await expect(live).toContainText(own);
   await openTab(page, "Panels");
   await pressKey(page.locator('[data-panels-row="open-work"]'), "s");
   await page.keyboard.press("Escape");

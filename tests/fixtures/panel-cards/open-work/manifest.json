@@ -3,5 +3,12 @@
   "title": "Open work",
   "placement": { "x": "right", "y": "top" },
   "presence": { "always": true },
-  "reads": ["tasks.board"]
+  "reads": ["tasks.board"],
+  "integrations": [
+    {
+      "integration": "stand-in",
+      "actions": ["count_items"],
+      "why": "Shows how many items wait beside the tasks."
+    }
+  ]
 }

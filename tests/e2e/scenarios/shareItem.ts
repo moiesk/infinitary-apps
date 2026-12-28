@@ -37,6 +37,10 @@ const PANELS: Record<string, { line: string; samples: unknown }> = {
           },
         },
       ],
+      store: { note: "Ferry at noon" },
+      integrations: [
+        { name: "stand-in", action: "count_items", answer: { text: "Four letters wait" } },
+      ],
     },
   },
 };
