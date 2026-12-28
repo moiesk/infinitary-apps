@@ -509,10 +509,15 @@ test("a shared panel shows its listed picture in both themes, a plain tile witho
   const missing = other("missing-clock", "Missing clock");
   const clock = some.find((one) => one.id === CLOCK_ID) as (typeof some)[number];
   const { index, launch } = await shared({ repo, listings: [clock, swapped, missing] });
-  const pictures = { dark: pngOf(640, 1200), light: pngOf(640, 1200, { shade: 90 }) };
+  // Kept by fingerprint, a picture two panels share is drawn for both, so each here lists its own.
+  const shades = (dark: number, light: number) => ({
+    dark: pngOf(640, 1200, { shade: dark }),
+    light: pngOf(640, 1200, { shade: light }),
+  });
+  const pictures = shades(20, 90);
   index.draw(clock, pictures);
-  index.draw(swapped, pictures, { dark: pngOf(640, 1200, { shade: 7 }) });
-  index.draw(missing, pictures, {});
+  index.draw(swapped, shades(30, 100), { dark: pngOf(640, 1200, { shade: 7 }) });
+  index.draw(missing, shades(40, 110), {});
   const userDataDir = scratchDir("infinitary-community-pictures-");
   const image = (page: Page) => tilePicture(page, CLOCK_ID).locator("img");
   const plain = async (page: Page, id: string, name: string) => {

@@ -270,7 +270,7 @@ test("Share on a panel's row publishes it on the click and says when it is live"
   for (const theme of PANEL_PREVIEW_THEMES)
     expect(
       previewRefusal(hub.file(`${STUB_LOGIN}/tokyo-clock`, commit, panelPreviewFile(theme))),
-    ).toBeUndefined();
+    ).toBeNull();
   expect(hub.landed).toEqual([
     "POST /user/repos",
     `POST /repos/${REGISTRY}/forks`,
