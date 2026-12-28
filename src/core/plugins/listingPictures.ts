@@ -6,8 +6,8 @@ import {
   type Listing,
   listedPictureSchema,
   listingCommitSchema,
-  newestListed,
 } from "@shared/listings";
+import { newestListed } from "@shared/newestListed";
 import {
   PANEL_PREVIEW_THEMES,
   type PanelPreviewTheme,
