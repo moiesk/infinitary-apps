@@ -89,6 +89,44 @@ test("a card's yeses are one Allow button whose menu picks which one a press giv
     await inCardBody(TITLE, () => document.querySelector("[data-inf-ask-asks]")?.textContent),
   ).toBe("Your last yes to this task was Only this time.");
 
+  // Section: the menu grows from its button's centre and fades where it stood (design skill,
+  // Motion: "Popovers ... grow from their button's centre").
+  const drawnAt = (part: Element) => part.getBoundingClientRect();
+  // Holds the menu's running move at its first frame, before one is painted.
+  const firstFrame = (part: Element, mutations: MutationObserverInit) =>
+    new Promise<{ panel: HTMLElement; move: Animation | undefined; at: DOMRect }>((done) => {
+      const watch = new MutationObserver(() => {
+        const panel = document.querySelector<HTMLElement>('[role="menu"]');
+        if (!panel) return;
+        watch.disconnect();
+        const [move] = panel.getAnimations();
+        move?.pause();
+        if (move) move.currentTime = 0;
+        done({ panel, move, at: drawnAt(panel) });
+      });
+      watch.observe(part, mutations);
+    });
+  const button = drawnAt(chevron());
+  const [cx, cy] = [button.x + button.width / 2, button.y + button.height / 2];
+  const opening = firstFrame(document.body, { childList: true });
+  chevron().click();
+  const { panel, move: growing, at: first } = await opening;
+  growing?.finish();
+  const rest = drawnAt(panel);
+  const pop = Number.parseFloat(getComputedStyle(panel).getPropertyValue("--scale-pop"));
+  expect(pop).toBeLessThan(1);
+  expect(Math.abs(first.x - (cx + pop * (rest.x - cx)))).toBeLessThan(1.5);
+  expect(Math.abs(first.y - (cy + pop * (rest.y - cy)))).toBeLessThan(1.5);
+  const closing = firstFrame(panel, { attributeFilter: ["aria-hidden"] });
+  await userEvent.keyboard("{Escape}");
+  const { move: fading } = await closing;
+  // Held at its first frame, the fade has drawn whatever else closing changed two frames on.
+  for (const _ of [1, 2]) await new Promise(requestAnimationFrame);
+  const left = drawnAt(panel);
+  expect([left.x, left.y]).toEqual([rest.x, rest.y]);
+  fading?.finish();
+  await expect.element(row("Only this time")).not.toBeInTheDocument();
+
   // Section: by keyboard, the rows run narrowest to widest, the lasting one set apart, the start checked.
   chevron().focus();
   await userEvent.keyboard("{ArrowDown}");
