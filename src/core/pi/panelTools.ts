@@ -62,7 +62,8 @@ export function renderPreviewText(result: PanelPreviewResult): string {
         `The panel asked for what the samples do not answer, so it drew that part empty or failed: ${result.unanswered.join("; ")}. Add each read, stored value and integration call to the samples and draw again; no picture reaches the network.`,
       ]
     : [];
-  if (!result.ok) return [`Nothing was saved: ${result.reason}.`, ...unanswered].join("\n");
+  if (!result.ok)
+    return [`Nothing was saved: ${result.reason.replace(/\.$/, "")}.`, ...unanswered].join("\n");
   return [
     "Drew the panel from your made-up answers alone and saved both pictures in its folder. Look at each as someone choosing a panel would: it should look in use, and nothing in it may be real.",
     ...(result.cut

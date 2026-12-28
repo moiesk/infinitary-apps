@@ -8,4 +8,4 @@ The approved plan has Infinitary take each picture, from made-up data and never 
 - It is also served to a task with no project on the first mate's computer, where a share runs, with the second way alone.
 
 The Firstmate's own fixed context is unchanged.
-A crewmate served the tool reads about 90 tokens more.
+A crewmate served the tool reads one longer command line, about 30 tokens more.
