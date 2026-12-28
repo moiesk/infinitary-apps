@@ -1,11 +1,12 @@
 import * as m from "@shared/i18n/messages.generated";
-import { LISTED_ROWS, type ListedPictureAsk, type Listing } from "@shared/listings";
+import { LISTED_ROWS, type ListedPictureAsk } from "@shared/listings";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useShellStore } from "../../src/renderer/src/app/store";
 import { fakeBridge } from "./bridge";
 import { shown } from "./devicesTab";
 import { freshHome } from "./freshHome";
+import { panel, picture, recorded, shot, tile } from "./listedPictures";
 import { aboutIn, foundIn, type SharedList } from "./sharedList";
 import { openSize, openWindow } from "./window";
 
@@ -17,32 +18,6 @@ import { openSize, openWindow } from "./window";
  * Which bytes a home hands over is src/core/plugins/listingPictures.bounded.integration.test.ts's.
  */
 
-function shot(color: string, height: number): string {
-  const canvas = document.createElement("canvas");
-  canvas.width = 640;
-  canvas.height = height;
-  const pen = canvas.getContext("2d") as CanvasRenderingContext2D;
-  pen.fillStyle = color;
-  pen.fillRect(0, 0, 640, height);
-  return canvas.toDataURL("image/png").split(",")[1] as string;
-}
-
-const panel = (id: string, name: string): Listing => ({
-  id,
-  kind: "panel",
-  name,
-  description: `What ${name} is for.`,
-  author: "ana-r",
-  repository: "https://github.com/ana-r/desk",
-  repositoryId: 123_456_789,
-  folder: id,
-  license: "MIT",
-  versions: [{ version: "1.0.0", commit: "a".repeat(40), listedOn: "2026-12-20" }],
-});
-const recorded = (dark: string, light: string, height = 460) => [
-  { theme: "dark" as const, sha256: dark.repeat(64), width: 640, height },
-  { theme: "light" as const, sha256: light.repeat(64), width: 640, height },
-];
 const LIST: SharedList = {
   state: "ready",
   readAt: Date.now(),
@@ -65,9 +40,6 @@ const LIST: SharedList = {
     ),
   },
 };
-
-const tile = (id: string) => document.querySelector(`[data-shared-item="${id}"]`) as HTMLElement;
-const picture = (root: Element) => root.querySelector("[data-panel-picture]") as HTMLElement;
 
 test("panels are a grid of their pictures for this theme, and one with none says its name", async () => {
   const pictures: Record<string, string> = {
@@ -143,53 +115,4 @@ test("panels are a grid of their pictures for this theme, and one with none says
   await expect
     .poll(() => it.querySelector("img")?.getAttribute("src"))
     .toBe(`data:image/png;base64,${pictures["2".repeat(64)]}`);
-});
-
-test("a picture that could not be read is asked for again by Try again, in Find and on its page", async () => {
-  const list: SharedList = {
-    ...LIST,
-    state: "out-of-reach",
-    listings: [panel("ferry-clock", "Ferry clock"), panel("tram-clock", "Tram clock")],
-    pictures: { "ferry-clock": recorded("a", "b"), "tram-clock": recorded("c", "d") },
-  };
-  const reached = new Set<string>();
-  const png = shot("#332211", 460);
-  const bridge = fakeBridge(freshHome());
-  bridge.answer("inf:settings:listings:find", (ask) => foundIn(list, ask));
-  bridge.answer("inf:settings:listings:look", (id) => ({
-    state: "refused",
-    why: "unfetched",
-    about: aboutIn(list, id),
-  }));
-  bridge.answer("inf:settings:listings:picture", ({ id }: ListedPictureAsk) => ({
-    png: reached.has(id) ? png : null,
-  }));
-  const asked = (id: string) =>
-    bridge.requests("inf:settings:listings:picture").filter(([ask]) => ask.id === id).length;
-  const again = (root: Element) =>
-    [...root.querySelectorAll("button")].find(
-      (one) => one.textContent === m.communityTryAgain(),
-    ) as HTMLButtonElement;
-  await openSize();
-  await openWindow(bridge);
-  useShellStore.setState({ theme: "dark" });
-  await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
-  await userEvent.click(page.getByRole("tab", { name: "Community", exact: true }));
-  const notice = await shown('[data-community-notice="out-of-reach"]');
-  await expect.poll(() => asked("ferry-clock")).toBeGreaterThan(0);
-  await expect.poll(() => asked("tram-clock")).toBeGreaterThan(0);
-  expect(picture(tile("ferry-clock")).dataset.panelPicture).toBe("plain");
-
-  reached.add("ferry-clock");
-  again(notice).click();
-  await shown('[data-shared-item="ferry-clock"] [data-panel-picture="drawn"]');
-  expect(picture(tile("tram-clock")).dataset.panelPicture).toBe("plain");
-
-  ((await shown('[data-shared-item="tram-clock"] [data-shared-open]')) as HTMLElement).click();
-  const it = await shown('[data-community-item="tram-clock"]');
-  const refused = await shown('[data-community-item="tram-clock"] [data-shared-details="refused"]');
-  expect(picture(it).dataset.panelPicture).toBe("plain");
-  reached.add("tram-clock");
-  again(refused).click();
-  await shown('[data-community-item="tram-clock"] [data-panel-picture="drawn"]');
 });
