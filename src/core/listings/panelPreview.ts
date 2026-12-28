@@ -113,13 +113,21 @@ function wordsOf(value: unknown, label = ""): string[] {
   return Object.entries(value).flatMap(([key, one]) => [key, ...wordsOf(one, `${key}: `)]);
 }
 
+/**
+ * What the crewmate made up. The format's own keys, and the reads, actions and connections a sample names,
+ * are not theirs to reword: `undeclared` holds those names to the manifest, which the share check reads.
+ */
+const madeUp = ({ reads, store, integrations }: PanelSamples) => [
+  store,
+  ...reads.map(({ args, answer }) => [args ?? [], answer]),
+  ...integrations.map(({ input, answer }) => [input ?? [], answer]),
+];
+
 /** Whatever in the samples the app knows as the person's, or that looks like someone's real address. */
 async function personal(samples: PanelSamples, host: PanelPreviewHost): Promise<string[]> {
   const login = host.login()?.toLowerCase();
   const held = (await host.held()).filter(({ value }) => value.toLowerCase() !== login);
-  // The names of what it calls are the manifest's, which `undeclared` holds them to and the share check reads.
-  const integrations = samples.integrations.map(({ name: _name, ...rest }) => rest);
-  return guardMatches(wordsOf({ ...samples, integrations }).join("\n"), held)
+  return guardMatches(wordsOf(madeUp(samples)).join("\n"), held)
     .filter(({ kind, text }) => kind !== "email address" || !EXAMPLE_EMAIL.test(text))
     .map(({ kind, text }) => SAY.held(text, kind));
 }

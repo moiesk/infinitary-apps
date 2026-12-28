@@ -81,7 +81,9 @@ The app draws both from answers the crewmate makes up, so no picture is a captur
 5. Both are held to the registry's own check, then saved in the folder, or neither is.
 
 The samples file is JSON: `reads` with each read's name and `answer`, `store` with a value for each key, and `integrations` with each call's `name`, `action` and `answer`.
-An integration's `name` is the one the manifest asks for, so it may be one the app holds as the captain's; the share check reads it in the manifest.
+The search for personal details reads what the crewmate made up: the stored keys and values, and each entry's `args` or `input` and its `answer`.
+The names of reads, integrations and actions are the manifest's, so one of them may be a name the app holds as the captain's; the share check reads them there.
+The keys inside an answer are searched, since a key can carry a real name, so a project called `tasks` stops a panel that answers `tasks.board`.
 A read's `args`, or a call's `input`, keeps an entry to that exact ask.
 
 On the first mate's computer, a task in no project has this side of `capture_panel`, and so does one on the person's own panels.

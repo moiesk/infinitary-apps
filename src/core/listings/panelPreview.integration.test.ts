@@ -15,9 +15,12 @@ vi.mock("../utilityQos", async (importOriginal) =>
 // tests/e2e/share-from-app.spec.ts's; what these hold is all that window is ever handed.
 
 const MADE_UP = { reads: [{ read: "tasks.board", answer: { note: "Water the plants" } }] };
-// A server the person added is held by the name they gave it, which a panel's manifest asks for it by.
+// Held names that are also words of the samples file's format or the manifest's, which nobody can reword.
 const HELD: HeldIdentifier[] = [
   { kind: "project", value: "Bluebird ledger" },
+  { kind: "project", value: "store" },
+  { kind: "repository", value: "tasks.board" },
+  { kind: "secret name", value: "list_issues" },
   { kind: "connection name", value: "Linear" },
 ];
 const NAMES = ["preview-dark.png", "preview-light.png"];
@@ -125,6 +128,20 @@ describe("a panel's pictures from made-up answers", () => {
       "home-folder path",
     ],
     [
+      "a project's name in a read's arguments",
+      { reads: [{ read: "tasks.board", args: { project: "Bluebird ledger" }, answer: 1 }] },
+      "Bluebird ledger",
+    ],
+    [
+      "a project's name in a call's input",
+      {
+        integrations: [
+          { name: "Linear", action: "list_issues", input: { team: "Bluebird ledger" }, answer: 1 },
+        ],
+      },
+      "Bluebird ledger",
+    ],
+    [
       "a connection's name in an answer",
       {
         integrations: [{ name: "Linear", action: "list_issues", answer: { text: "From Linear" } }],
@@ -149,6 +166,15 @@ describe("a panel's pictures from made-up answers", () => {
     expect(result).toMatchObject({ ok: false, reason: expect.stringContaining(named) });
     expect(drawn).toEqual([]);
     expect(pictures()).toEqual([]);
+  });
+
+  it("takes held names that are the format's own words or the manifest's", async () => {
+    const { result } = await preview({
+      ...MADE_UP,
+      store: { note: "Water the plants" },
+      integrations: [{ name: "Linear", action: "list_issues", answer: { text: "[]" } }],
+    });
+    expect(result.ok).toBe(true);
   });
 
   it("takes made-up people at example.com and the login the share goes under", async () => {
