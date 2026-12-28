@@ -23,7 +23,16 @@ function keepDrawn(sha256: string, src: string): void {
   if (drawn.size > DRAWN_MAX && oldest !== undefined) drawn.delete(oldest);
 }
 
-export function PanelPicture({ row, whole = false }: { row: ListedRow; whole?: boolean }) {
+export function PanelPicture({
+  row,
+  reading,
+  whole = false,
+}: {
+  row: ListedRow;
+  /** Changes when a picture that could not be drawn is worth asking for again. */
+  reading: number;
+  whole?: boolean;
+}) {
   const theme = useShellStore((s) => s.theme);
   const listed = row.pictures?.find((picture) => picture.theme === theme);
   const sha256 = listed?.sha256;
@@ -31,6 +40,7 @@ export function PanelPicture({ row, whole = false }: { row: ListedRow; whole?: b
   const [found, setFound] = useState<{ sha256: string; src: string } | null>(null);
   const src = sha256 && (found?.sha256 === sha256 ? found.src : drawn.get(sha256));
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new reading asks again
   useEffect(() => {
     if (!sha256 || src || !box.current) return;
     let live = true;
@@ -56,7 +66,7 @@ export function PanelPicture({ row, whole = false }: { row: ListedRow; whole?: b
       live = false;
       watch.disconnect();
     };
-  }, [row.id, sha256, src]);
+  }, [row.id, sha256, src, reading]);
 
   const picture = (
     <span ref={box} className="fm-panel-picture" data-panel-picture={src ? "drawn" : "plain"}>

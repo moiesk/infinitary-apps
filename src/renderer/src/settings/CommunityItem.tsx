@@ -69,6 +69,7 @@ export function CommunityItem({
 }) {
   const { id, kind } = item;
   const [look, setLook] = useState<ListedLook | null>(null);
+  const [tries, setTries] = useState(0);
   const back = useRef<HTMLButtonElement>(null);
   const newest = useRef(0);
   const inFind = community.find.answered?.found.rows.find(
@@ -108,6 +109,7 @@ export function CommunityItem({
     // Try again goes as it is pressed, so its focus needs another place.
     if (back.current) focusWithRing(back.current);
     setLook(null);
+    setTries((count) => count + 1);
     void ask();
   };
   return (
@@ -151,7 +153,9 @@ export function CommunityItem({
           <bdi>{row.description}</bdi>
         </p>
       )}
-      {row?.kind === "panel" && !gone && <PanelPicture row={row} whole />}
+      {row?.kind === "panel" && !gone && (
+        <PanelPicture row={row} reading={community.find.readings + tries} whole />
+      )}
       <div
         className="fm-item-part"
         data-shared-details={shown?.state ?? "reading"}
