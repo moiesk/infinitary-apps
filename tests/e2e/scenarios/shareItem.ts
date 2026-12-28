@@ -19,10 +19,12 @@ import { calledTool, providerToolCalls, sinceLastUser } from "../providerRequest
 export const SHARE_ASKED = "share my tokyo clock panel so anyone can add it";
 const ASKED_GOAL = `Share the captain's panel "Tokyo" for others to add, with the share-item skill.`;
 /** What it says each panel does, and the answers it makes up for its pictures, by the panel's folder. */
-const PANELS: Record<string, { line: string; samples: unknown }> = {
+const PANELS: Record<string, { line: string; samples: unknown; meantPublic?: string }> = {
   "tokyo-clock": { line: "Shows the time in Tokyo.", samples: {} },
   "open-work": {
     line: "Lists every open task.",
+    // The integration its manifest asks for, whose name the app holds as the person's own.
+    meantPublic: "stand-in",
     samples: {
       reads: [
         {
@@ -141,7 +143,7 @@ export const shareItem: Scenario =
       const manifest = kind === "panel" ? "manifest.json" : "runbook.json";
       const license = kind === "panel" ? "LICENSE" : "LICENSE.txt";
       const edit = `const f=process.argv[1],fs=require("fs"),j=JSON.parse(fs.readFileSync(f));${kind === "panel" ? 'j.name="octo";' : ""}j.version="1.0.0";fs.writeFileSync(f,JSON.stringify(j,null,2)+"\\n")`;
-      const draft = `${SHARE_COMMAND} draft --folder "$PWD/${id}" --name "${name}" --description "${panel?.line ?? "Keeps a reading list beside your work."}" --license MIT`;
+      const draft = `${SHARE_COMMAND} draft --folder "$PWD/${id}" --name "${name}" --description "${panel?.line ?? "Keeps a reading list beside your work."}" --license MIT${panel?.meantPublic ? ` --public ${panel.meantPublic}` : ""}`;
       if (copy) return bash(draft);
       return bash(
         [
