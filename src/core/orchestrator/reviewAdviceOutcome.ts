@@ -119,7 +119,7 @@ function outcomeOf(
         ? "gone"
         : recommendedNow === entry?.pick
           ? "moved-to-pick"
-          : mayBePick
+          : mayBePick && entry === undefined
             ? "moved"
             : "moved-elsewhere";
   const facts = {
