@@ -42,8 +42,8 @@ export const PLACE_PANEL_TOOL_DESCRIPTION = [
 ].join(" ");
 
 export const CAPTURE_PANEL_TOOL_DESCRIPTION = [
-  "Screenshot a panel, dark and light: a personal one by `id`, compiled and its presence rule met,",
-  "or a copy by `folder` with made-up `samples` (share-item skill).",
+  "Screenshot a panel, dark and light: by `id` (compiled, presence rule met),",
+  "or a copy by `folder` and made-up `samples` (share-item skill).",
 ].join(" ");
 
 /** Which of the two a call asks for, from its parameters. */
