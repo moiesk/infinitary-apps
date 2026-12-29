@@ -72,7 +72,7 @@ const keepRecommended = MOCK_REVIEW_ASK_CARD.body
   .replace(' value="change" data-inf-recommended', ' value="change"')
   .replace(' value="keep"', ' value="keep" data-inf-recommended');
 const UNIT_QUESTION =
-  "<fieldset><legend>Should the meter name its unit? Worth fixing</legend>" +
+  "<fieldset data-inf-options-only><legend>Should the meter name its unit? Worth fixing</legend>" +
   '<label><input type="radio" name="unit" value="yes" data-inf-recommended> Name the unit</label>' +
   '<label><input type="radio" name="unit" value="no" data-inf-current> Leave the bare number</label>' +
   "</fieldset>";
