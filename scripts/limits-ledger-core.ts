@@ -16,7 +16,7 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/orchestrator/outcomeBlock.ts": {
     REASON_WORDS_MAX: {
       rests: "consent",
-      way: "an adviser's longer reason shows its first sentence on the card, and the rest opens under What it checked",
+      way: "an adviser's longer reason shows its first sentence on the card, and the rest opens under Why, and what it checked",
     },
   },
   // A folder read macOS holds for a person's answer on a Mac nobody sits at may

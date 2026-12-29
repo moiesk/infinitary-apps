@@ -161,6 +161,21 @@ const adviceBlock = (page: Page) =>
 const option = (page: Page, name: string) =>
   cardBody(page, MOCK_REVIEW_ASK_CARD_TITLE).getByRole("radio", { name, exact: true });
 
+type AdviceStep = { name: string; words: string; says: string[]; state: "ok" | "warn" };
+
+/** Ask for advice once per step and read what the block says as the card comes back. */
+async function expectStates(steps: AdviceStep[]) {
+  const { page } = launched;
+  const block = adviceBlock(page);
+  for (const { name, words, says, state } of steps) {
+    await advise(words);
+    await expect(shownCard(page, MOCK_REVIEW_ASK_CARD_TITLE)).toBeVisible({ timeout: 90_000 });
+    for (const line of says) await expect(block).toContainText(line);
+    await expect(block).toHaveAttribute("data-state", state);
+    await regionShot(shownEntry(page), evidence(`after-finding-card-${name}.png`));
+  }
+}
+
 test("Advise sends a finding card away, answers nothing, and the card comes back revised by its reviewer", async () => {
   test.setTimeout(240_000);
   const { builderId, reviewId } = await findingCardUp();
@@ -252,9 +267,8 @@ test("A finding card comes back saying whether its adviser agrees, what it picks
   await findingCardUp();
   const { page } = launched;
   const { agrees, kept, leftOut, wrongKept, several } = REVIEW_ADVICE_STATES;
-  const block = adviceBlock(page);
   const model = MOCK_MODEL_ID;
-  const steps = [
+  await expectStates([
     { name: "agrees", words: agrees.words, says: [m.cardAdviserAgrees({ model })], state: "ok" },
     { name: "kept", words: kept.words, says: [m.cardAdviserPickKept({ model })], state: "warn" },
     {
@@ -279,20 +293,40 @@ test("A finding card comes back saying whether its adviser agrees, what it picks
       ],
       state: "warn",
     },
-  ];
-  for (const { name, words, says, state } of steps) {
-    await advise(words);
-    await expect(shownCard(page, MOCK_REVIEW_ASK_CARD_TITLE)).toBeVisible({ timeout: 90_000 });
-    for (const line of says) await expect(block).toContainText(line);
-    await expect(block).toHaveAttribute("data-state", state);
-    await regionShot(shownEntry(page), evidence(`after-finding-card-${name}.png`));
-  }
+  ]);
   await expect(
     option(
       page,
       `As built Keep the copy, nothing to change ${DEFAULT_WORDS} ${m.cardAdviserAdvisersPick()}`,
     ),
   ).toBeVisible();
+});
+
+test("A finding card says the recommendation moved to its adviser's pick, and that a finding holds only in part", async () => {
+  test.setTimeout(240_000);
+  await findingCardUp();
+  const { page } = launched;
+  const { pickMoved, partlySame } = REVIEW_ADVICE_STATES;
+  const model = MOCK_MODEL_ID;
+  await expectStates([
+    {
+      name: "pick-moved",
+      words: pickMoved.words,
+      says: [m.cardAdviserPickMoved({ model }), m.cardAdviserFindingYes()],
+      state: "warn",
+    },
+  ]);
+  await expect(
+    option(page, `Say Nothing yet, one line ${m.cardAdviserWasRecommended()}`),
+  ).toBeVisible();
+  await expectStates([
+    {
+      name: "partly-same",
+      words: partlySame.words,
+      says: [m.cardAdviserPartlySame({ model }), m.cardAdviserNothingMoved()],
+      state: "warn",
+    },
+  ]);
 });
 
 test("A finding its reviewer withdrew after advice comes back as a note that says why", async () => {

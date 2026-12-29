@@ -619,7 +619,7 @@ and a folded section, What I did with the advice, says so for each point and rep
 A review's passing close keeps its running advice,
 as it keeps its card;
 with no reviewer left to answer,
-the card says so and that nothing on it changed.
+the card shows the advice and says the review closed before it could answer.
 The builder's close ends the advice with the card.
 
 Once the captain pressed Advise, the card opens with one Advice block, above everything its reviewer wrote (`adviceBlock` in `src/core/orchestrator/reviewAdviceDraw.ts`, drawn by `outcomeBlock.ts`).
@@ -632,7 +632,8 @@ The block's words come from typed facts alone (`adviceOutcome` in `reviewAdviceO
 the kept verdict, and the options and recommendations at the press (`run.asked`) against those on the card now.
 A version later than the one the reviewer was told on (`run.toldVersion`) is the reviewer's answer.
 It never reads what the reviewer wrote, and says nothing where a fact is missing, as on advice from before the press kept its options:
-an option the reviewer added under a value of its own is never said to be left out.
+once the reviewer changed the options without the adviser's new one under its id, they may have added it under a value of their own,
+so the block says neither that it was left out, nor how to write it in, nor that a recommendation moved to the added option missed the adviser's pick.
 It says agrees only when every finding is true,
 every pick is the option the card recommended at the press and recommends now,
 and no option is new (`reviewAdviceDraw.bounded.test.ts` checks every combination).
@@ -683,7 +684,7 @@ It holds on that card only.
 The press sends it as `reviewModel` on the action's value (`review-model-menu` contract change).
 A named model runs as named, with no reviewer question; a level routes at that level, where a standing direction may still prefer a model.
 A picked model the menu no longer lists as able to take the run starts nothing:
-the Critique or Advice line says it did not run on that model and why,
+the Critique line or the Advice block says it did not run on that model and why,
 and Review carefully undoes the press as any start it cannot carry out.
 On iPhone, iPad and Android the same three buttons carry the chevron,
 and holding the button's words opens the menu too;

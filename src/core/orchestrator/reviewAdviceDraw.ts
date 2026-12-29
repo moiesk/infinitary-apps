@@ -3,8 +3,7 @@ import { DECLINE_ACTION_ID } from "@shared/cardLeave";
 import { questionForms } from "@shared/cardQuestions";
 import type { MessageName } from "@shared/i18n/messages.generated";
 import * as m from "@shared/i18n/messages.generated";
-import { type Said, said, saidMark, saidPart } from "@shared/i18n/said";
-import { SWITCH_MISS_MESSAGES } from "@shared/modelSwitch";
+import { type Said, said, saidMark } from "@shared/i18n/said";
 import { ADVICE_BLOCK, ADVICE_LINE } from "@shared/quietRevision";
 import { CARD_CHOICE_QUESTION, REVIEW_ADVICE_ACTION } from "@shared/reviewAdvice";
 import type { ReviewAdvice, ReviewAdviceRun } from "../storage/taskRecordTypes";
@@ -17,7 +16,7 @@ import {
   shownReason,
 } from "./outcomeBlock";
 import { type AdviceLead, adviceOutcome, type QuestionOutcome } from "./reviewAdviceOutcome";
-import { secondReadOffer } from "./secondReads";
+import { secondReadOffer, unfinishedFact } from "./secondReads";
 
 /**
  * One question a finding card asks, with the options its answer can name.
@@ -212,7 +211,7 @@ function pickRows(outcome: QuestionOutcome): OutcomeRow[] {
   if (!entry || (lead === "wrong" && answer === "followed")) return [];
   const words = (value: string): string => escapeHtml(optionWords(outcome, value));
   const rows: OutcomeRow[] = [{ name: said("cardAdviserItsPick"), words: words(entry.pick) }];
-  const moved = recommendation === "moved-to-pick" || recommendation === "moved-elsewhere";
+  const moved = ["moved-to-pick", "moved-elsewhere", "moved"].includes(recommendation);
   if (moved && recommendedThen !== undefined)
     rows.push({ name: said("cardAdviserWasRecommended"), words: words(recommendedThen) });
   if (
@@ -261,6 +260,7 @@ function changeFacts(outcome: QuestionOutcome): Said[] {
     same: "cardAdviserRecommendationSame",
     "moved-to-pick": "cardAdviserRecommendationToPick",
     "moved-elsewhere": "cardAdviserRecommendationElsewhere",
+    moved: undefined,
     gone: "cardAdviserRecommendationGone",
     unknown: undefined,
   } as const;
@@ -270,11 +270,9 @@ function changeFacts(outcome: QuestionOutcome): Said[] {
 
 /** How to choose a new option the card does not have; nothing once the card asks the question no more. */
 function writeInFact(outcomes: readonly QuestionOutcome[]): Said[] {
-  const missing = outcomes.filter(
-    ({ entry, now, added }) => now && entry?.new_options.some(({ id }) => !added.includes(id)),
-  );
-  if (missing.length === 0) return [];
-  if (missing.some(({ now }) => !now?.writeIn)) return [said("cardAdviserNewByReply")];
+  const lacking = outcomes.filter(({ now, missing }) => now && missing.length > 0);
+  if (lacking.length === 0) return [];
+  if (lacking.some(({ now }) => !now?.writeIn)) return [said("cardAdviserNewByReply")];
   const [only] = outcomes;
   return outcomes.length === 1 &&
     only?.entry?.new_options.length === 1 &&
@@ -402,30 +400,24 @@ const asSentence = (words: string): string => {
   return text && !/[.!?。！？…]$/.test(text) ? `${text}.` : text;
 };
 
-/** Why advice did not run, in the app's words. */
-function notRunFact(run: ReviewAdviceRun): Said {
-  switch (run.notRun) {
-    case "no-model":
-      return said("cardAdviserNoModel");
-    case "picked":
-      return said("cardAdviserPickedMiss", {
-        ...by(run),
-        reason: saidPart(SWITCH_MISS_MESSAGES[run.miss ?? "unserved"]),
-      });
-    case "stopped":
-      return run.model ? said("cardAdviserStoppedOn", by(run)) : said("cardAdviserStopped");
-    case "blocked":
-      return said("cardAdviserBlocked", { reason: asSentence(run.why ?? "") });
-    default:
-      return said("cardAdviserFailed");
-  }
-}
+/** What advice with no verdict says: who is reading, or why it did not run. */
+const unfinishedWords = (run: ReviewAdviceRun): Parameters<typeof unfinishedFact>[1] => ({
+  running: (facts) => said("cardAdviserRunning", facts),
+  starting: said("cardAdviserStarting"),
+  noModel: said("cardAdviserNoModel"),
+  picked: (facts) => said("cardAdviserPickedMiss", facts),
+  stopped: run.model ? said("cardAdviserStoppedOn", by(run)) : said("cardAdviserStopped"),
+  blocked: ({ reason }) => said("cardAdviserBlocked", { reason: asSentence(reason) }),
+  failed: said("cardAdviserFailed"),
+});
 
-function unfinishedBlock(run: ReviewAdviceRun, card: ShownCard): OutcomeBlock {
+function unfinishedBlock(run: ReviewAdviceRun, card: ShownCard): OutcomeBlock | undefined {
+  const fact = unfinishedFact(run, unfinishedWords(run));
+  if (!fact) return undefined;
   if (run.state === "running")
     return {
       state: "running",
-      headline: run.model ? said("cardAdviserRunning", by(run)) : said("cardAdviserStarting"),
+      headline: fact,
       rows: [],
       facts: [said("cardAdviserAnswerStops")],
     };
@@ -434,7 +426,7 @@ function unfinishedBlock(run: ReviewAdviceRun, card: ShownCard): OutcomeBlock {
     headline: said("cardAdviserNotRun"),
     rows: [],
     facts: [
-      notRunFact(run),
+      fact,
       ...(run.version === card.version ? [said("cardAdviserNothingChanged")] : []),
       ...(card.asks ? [said("cardAdviserPressAgain")] : []),
     ],
@@ -475,7 +467,7 @@ export function adviceBlock(
   card: ShownCard,
 ): string {
   if (!run) return "";
-  const block = run.state === "done" ? finishedBlock(run, asked, card) : unfinishedBlock(run, card);
+  const block = unfinishedBlock(run, card) ?? finishedBlock(run, asked, card);
   if (!block) return "";
   const outcomes = adviceOutcome(run, card.version, asked)?.questions ?? [];
   return outcomeBlock(

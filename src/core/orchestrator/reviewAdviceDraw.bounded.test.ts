@@ -6,7 +6,8 @@
  * question (three findings; the recommended option, another or a new one
  * picked; a new option offered or not) against every card its reviewer could
  * leave (each option or none recommended, the new option added under its id,
- * under another value or left out, the question withdrawn), asked in radios,
+ * under another value, recommended or not, or left out, the question
+ * withdrawn), asked in radios,
  * in a menu and with the card's buttons, with the reviewer yet to answer,
  * answering and told on a later version than was read; then every pair of
  * such questions on one card, over the cards that differ to the rule. What
@@ -26,6 +27,8 @@ const LISTED = {
   both: "Keep the line and add a card",
 } as const;
 const NEW = { id: "reply-only", label: "Say it in the thread", size: "small" };
+/** The value a reviewer gives the adviser's new option when they do not use its id. */
+const OWN_VALUE = "thread";
 
 type Verdict = { correct: "yes" | "partly" | "no"; pick: string; offers: boolean };
 /** The question as its reviewer leaves it; `withdrawn` takes it off. */
@@ -50,6 +53,7 @@ const CARDS: Now[] = [
     })),
   ),
   { added: "its-id", recommended: NEW.id },
+  { added: "own-value", recommended: OWN_VALUE },
   "withdrawn",
 ];
 /** One card for each way the rule can go. */
@@ -58,6 +62,7 @@ const PAIR_CARDS: Now[] = [
   { added: "no", recommended: "own-card" },
   { added: "its-id", recommended: NEW.id },
   { added: "own-value", recommended: THEN },
+  { added: "own-value", recommended: OWN_VALUE },
   "withdrawn",
 ];
 
@@ -67,7 +72,7 @@ function optionsOf(now: Exclude<Now, "withdrawn">, offered: boolean): Option[] {
   const values = [
     ...Object.entries(LISTED),
     ...(offered && now.added === "its-id" ? [[NEW.id, NEW.label] as const] : []),
-    ...(offered && now.added === "own-value" ? [["thread", NEW.label] as const] : []),
+    ...(offered && now.added === "own-value" ? [[OWN_VALUE, NEW.label] as const] : []),
   ];
   return values.map(([value, label]) => ({
     value,
@@ -158,14 +163,15 @@ function drawn(cases: Case[], shape: Shape, heard: Heard): string {
 
 const textOf = (markup: string) => markup.replace(/<[^>]+>/g, "");
 
-/** What the block says: its state, its headline and each row, in the app's words. */
+/** What the block says: its state, its headline, each row and the sentences under them, in the app's words. */
 function said(body: string) {
   const block = /<section [^>]*data-state="(\w+)"[^>]*>([\s\S]*?)<\/section>/.exec(body);
   if (!block) throw new Error("the card shows no Advice block");
   const [, state, inner = ""] = block;
   const headline = textOf(/<div data-inf-outcome-head>([\s\S]*?)<\/div>/.exec(inner)?.[1] ?? "");
   const rows = [...inner.matchAll(/<dd>([\s\S]*?)<\/dd>/g)].map(([, row = ""]) => row);
-  return { state, headline, rows };
+  const facts = textOf(/<p class="inf-muted">([\s\S]*?)<\/p>/.exec(inner)?.[1] ?? "");
+  return { state, headline, rows, facts };
 }
 
 const agrees = ({ verdict, now }: Case) =>
@@ -189,6 +195,36 @@ function claims({ verdict, now }: Case, heard: Heard): [words: string, holds: bo
   ];
 }
 
+/** What a sentence under the rows may say of the card, with whether this case's card shows it. */
+function factClaims({ verdict, now }: Case, heard: Heard): [words: string, holds: boolean][] {
+  const answered = heard !== "not-answered";
+  const up = now === "withdrawn" ? undefined : now;
+  const added = verdict.offers && up ? up.added : "no";
+  const recommended = up && optionsOf(up, verdict.offers).find((each) => each.recommended)?.value;
+  const toPick =
+    recommended === verdict.pick || (recommended === OWN_VALUE && verdict.pick === NEW.id);
+  const same = up !== undefined && added === "no" && recommended === THEN;
+  // Before the reviewer heard the advice, nothing they added can be its option.
+  const lacked = verdict.offers && up && added !== "its-id" && !(answered && added === "own-value");
+  return [
+    [m.cardAdviserFindingYes(), verdict.correct === "yes"],
+    [m.cardAdviserFindingPartly(), verdict.correct === "partly"],
+    [m.cardAdviserOptionsChanged(), added !== "no"],
+    [m.cardAdviserOptionsSame(), up !== undefined && added === "no"],
+    [m.cardAdviserNothingMoved(), same],
+    [m.cardAdviserTextChanged(), same],
+    [m.cardAdviserRecommendationSame(), recommended === THEN],
+    [m.cardAdviserRecommendationToPick(), recommended !== THEN && toPick],
+    [
+      m.cardAdviserRecommendationElsewhere(),
+      recommended !== undefined && recommended !== THEN && !toPick,
+    ],
+    [m.cardAdviserRecommendationGone(), up !== undefined && recommended === undefined],
+    [m.cardAdviserQuestionGone(), !up],
+    [m.cardAdviserNewByReply(), Boolean(lacked)],
+  ];
+}
+
 const HEARD: Heard[] = ["not-answered", "answered", "read-earlier"];
 
 describe("what a finding card's Advice block says its adviser concluded", () => {
@@ -200,15 +236,17 @@ describe("what a finding card's Advice block says its adviser concluded", () => 
           for (const now of CARDS) {
             const each = { verdict, now };
             const at = JSON.stringify({ shape, heard, ...each });
-            const { state, headline } = said(drawn([each], shape, heard));
+            const { state, headline, facts } = said(drawn([each], shape, heard));
             expect(state, at).toBe(agrees(each) ? "ok" : "warn");
             expect(headline === m.cardAdviserAgrees({ model: MODEL }), at).toBe(agrees(each));
             expect(/\bagrees\b/i.test(headline), at).toBe(agrees(each));
             for (const [words, holds] of claims(each, heard))
               if (headline.includes(words)) expect(holds, `${words}: ${at}`).toBe(true);
+            for (const [words, holds] of factClaims(each, heard))
+              if (facts.includes(words)) expect(holds, `${words}: ${at}`).toBe(true);
             checked += 1;
           }
-    expect(checked).toBe(3 * 3 * 15 * 14);
+    expect(checked).toBe(3 * 3 * 15 * 15);
   });
 
   it("says agrees on every question only when each one does, and marks no other question so", () => {
@@ -218,7 +256,7 @@ describe("what a finding card's Advice block says its adviser concluded", () => 
       for (const second of cases) {
         const pair = [first, second];
         const at = JSON.stringify(pair);
-        const { state, headline, rows } = said(drawn(pair, "radios", "answered"));
+        const { state, headline, rows, facts } = said(drawn(pair, "radios", "answered"));
         const all = pair.every(agrees);
         expect(state, at).toBe(all ? "ok" : "warn");
         expect(headline === m.cardAdviserAgreesAll({ model: MODEL, questions: "2" }), at).toBe(all);
@@ -230,8 +268,13 @@ describe("what a finding card's Advice block says its adviser concluded", () => 
         for (const [index, each] of pair.entries())
           for (const [words, holds] of claims(each, "answered"))
             if (rows[index]?.includes(words)) expect(holds, `${words}: ${at}`).toBe(true);
+        const byReply = m.cardAdviserNewByReply();
+        const lacked = pair.some((each) =>
+          factClaims(each, "answered").some(([words, holds]) => words === byReply && holds),
+        );
+        expect(facts.includes(byReply), at).toBe(lacked);
         checked += 1;
       }
-    expect(checked).toBe(75 * 75);
+    expect(checked).toBe(90 * 90);
   });
 });

@@ -206,8 +206,8 @@ export function adviceAfterClose(tasks: Tasks, cards: Cards, closed: TaskRecord)
  * The captain's Advise press on a reviewer's own Review finding card and the
  * advice it starts (docs/delivery-rigor.md, "Advising on review findings"):
  * the press closes, approves and files nothing; the advice is a review child
- * of the reviewer whose one typed verdict goes to the reviewer once, or onto
- * the card unchanged when the review has closed.
+ * of the reviewer whose one typed verdict goes to the reviewer once, and which
+ * the card's Advice block shows whether or not the reviewer is there to answer.
  */
 export class ReviewAdvices {
   constructor(private readonly core: CrewCore) {}

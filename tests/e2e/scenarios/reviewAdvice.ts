@@ -79,7 +79,8 @@ const UNIT_QUESTION =
 
 /**
  * The adviser's verdict and the reviewer's answer for press words that name
- * a state. In this order each revision asks what the next verdict reads.
+ * a state. In this order each revision asks what the next verdict reads, and
+ * `pickMoved` and `withdrawn` also read the card as it first comes up.
  */
 export const REVIEW_ADVICE_STATES = {
   agrees: {
@@ -113,6 +114,16 @@ export const REVIEW_ADVICE_STATES = {
     words: "Weigh both questions",
     questions: [agreed(QUESTION, "keep"), agreed("unit", "yes")],
     card: { body: `${keepRecommended}${UNIT_QUESTION}${did("Moved my pick on the copy.")}` },
+  },
+  pickMoved: {
+    words: "Which word would you keep?",
+    questions: [agreed(QUESTION, "keep")],
+    card: { body: `${keepRecommended}${did("Moved my pick to the copy you have.")}` },
+  },
+  partlySame: {
+    words: "How much of it holds?",
+    questions: [{ ...agreed(QUESTION, "keep"), correct: "partly" }],
+    card: { body: `${keepRecommended}${did("Said it holds only until the first reading.")}` },
   },
   withdrawn: {
     words: "Can an empty meter happen at all?",

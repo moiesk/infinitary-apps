@@ -30,6 +30,8 @@ export type AdviceRecommendation =
   | "same"
   | "moved-to-pick"
   | "moved-elsewhere"
+  /** To an option that may be its new one, under a value of the reviewer's own. */
+  | "moved"
   | "gone"
   | "unknown";
 
@@ -49,6 +51,8 @@ export type QuestionOutcome = {
   options: "same" | "changed" | "unknown";
   /** The new options the card now has, by id. */
   added: string[];
+  /** The new options the card does not have under any value, by id. */
+  missing: string[];
   /** The question was on the card at the press and no longer is. */
   removed: boolean;
 };
@@ -98,6 +102,15 @@ function outcomeOf(
     .filter((id) => !listedThen(id));
   const added = newIds.filter((id) => now?.options.some((option) => option.value === id));
   const options = then && now ? (sameOptions(then, now, added) ? "same" : "changed") : "unknown";
+  // A reviewer who added an option under a value of their own may have added
+  // the adviser's, so only a card whose options are accounted for lacks it.
+  const absent = newIds.filter((id) => !added.includes(id));
+  const missing = answered && options !== "same" ? [] : absent;
+  const mayBePick =
+    entry !== undefined &&
+    absent.includes(entry.pick) &&
+    !missing.includes(entry.pick) &&
+    !listedThen(recommendedNow ?? "");
   const recommendation: AdviceRecommendation = !now
     ? "unknown"
     : recommendedNow === recommendedThen
@@ -106,7 +119,9 @@ function outcomeOf(
         ? "gone"
         : recommendedNow === entry?.pick
           ? "moved-to-pick"
-          : "moved-elsewhere";
+          : mayBePick
+            ? "moved"
+            : "moved-elsewhere";
   const facts = {
     name,
     ...(entry ? { entry } : {}),
@@ -117,6 +132,7 @@ function outcomeOf(
     recommendation,
     options,
     added,
+    missing,
     removed,
   } as const;
   if (!entry) return { ...facts, lead: "unread", answer: "unsaid" };
@@ -126,12 +142,10 @@ function outcomeOf(
       lead: "wrong",
       answer: !answered ? "unsaid" : removed ? "followed" : now ? "kept" : "unsaid",
     };
-  // A reviewer who added an option under a value of their own may have added
-  // the adviser's, so only a card whose options are accounted for left it out.
   const optionAnswer = (ids: readonly string[]): AdviceAnswer =>
     ids.every((id) => added.includes(id))
       ? "followed"
-      : answered && options === "same" && !ids.some((id) => added.includes(id))
+      : answered && ids.every((id) => missing.includes(id))
         ? "kept"
         : "unsaid";
   if (newIds.includes(entry.pick))
