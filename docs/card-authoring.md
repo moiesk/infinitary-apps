@@ -857,6 +857,7 @@ Two headings draw one plane, the first heading up and the second across, with ea
 Each option shows once, on the chart: when every row's option has a label, the chart stands where the first option's row stood (the label itself, or the element around it such as a `div.inf-row`, so a flex row never narrows the chart), each mark in its label's own words, and the labels and their controls leave view (`data-inf-tradeoff-charted`) while staying in the form.
 A write-in or any option without a row keeps its own row, after the chart.
 The As built pill sits on the option marked `data-inf-current` and the Recommended pill, or Default on a question the captain may skip, on the one marked `data-inf-recommended`, whose shape takes the accent.
+On a finding card back from its advice, Was recommended and Adviser's pick follow them (`docs/delivery-rigor.md`, "Advising on review findings").
 Each mark's ring takes its control's shape: round for a radio, and a box with 3px corners for a checkbox (`data-inf-tradeoff-ring="box"`), which fills with the accent and a check when picked, so a question that lets the captain pick several still reads that way on the chart.
 A press on an option's mark picks the question's own option, and the mark shows it picked (`FRAME_TAG_SCRIPT`); the option's own control stays the keyboard's way to reach and pick it, its mark drawing the focus, so the chart adds no stop to the Tab order and is hidden from screen readers, which read the controls and the table.
 Under Vim or tmux keys, the card cursor treats a mark's words as its option: `{`, `}` and 1 to 9 land on them, and Space and Enter pick the option (`docs/keyboard.md`, "Selecting words by keys").
@@ -1935,8 +1936,7 @@ The visual rules are the design skill's (`components/cards/ResponseCard.prompt.m
   The name of a host picture copy (a fresh random name on every call),
   the host's fact strip and follow-up rows,
   a plan card's Critique line and button,
-  and a Review finding card's Advice line,
-  advice block and Advise button (`docs/delivery-rigor.md`,
+  and a Review finding card's Advice block and Advise button (`docs/delivery-rigor.md`,
   "Critiquing a plan" and "Advising on review findings") are ignored.
 - **What the captain sees.**
   The snapshot carries `Card.changes`: when the shown version was written, how many parts are new and how many of the seen version's parts are gone, and where each new part starts in the body.
@@ -2106,7 +2106,7 @@ which asks another model whether each finding is right and which option to pick;
 the reviewer then revises this same card,
 moving `data-inf-recommended`,
 adding an option with its tradeoff row or withdrawing a finding,
-and folds the advice under Advice (`docs/delivery-rigor.md`,
+and folds what it did about each point, while the host shows the advice itself in a block at the card's top (`docs/delivery-rigor.md`,
 "Advising on review findings").
 The first mate may still pass `review_task_id` with its builder's `task_id` when it puts a blocked review to the captain (INF-63, accepted direction B); the host refuses a missing or unrelated review, and the card is the first mate's own, headed first mate with no task key (INF-2714).
 The native phone reader shows the same label without running the body or offering buttons.

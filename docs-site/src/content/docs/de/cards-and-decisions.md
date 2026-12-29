@@ -343,7 +343,9 @@ Wenn ein unabhängiges Review deine Wahl braucht, hat seine Karte **Befund im Re
 Drück ihn, damit ein anderes Modell die Befunde abwägt, bevor du antwortest: Es liest die Änderung, die Karte, deine Worte und die Berichte, nie das Gespräch des Prüfers oder des Erbauers, und sagt zu jeder Frage, ob der Befund stimmt, welche Option es wählen würde und ob eine bessere fehlt.
 Nichts wird beantwortet oder geschlossen.
 Die Karte verlässt deinen Stapel und kommt zurück, sobald der Prüfer auf den Rat geantwortet hat, oder sofort, wenn die Beratung nicht laufen konnte; du kannst sie auf denselben Wegen vorher öffnen wie einen Plan, der für seine Kritik weg ist.
-Der Prüfer überarbeitet dieselbe Karte: Wo er zustimmt, verschiebt er seine Empfehlung, ergänzt eine Option oder zieht einen Befund zurück, wo nicht, sagt er warum, und er nimmt den Rat zusammengeklappt in die Karte auf.
+Der Prüfer überarbeitet dieselbe Karte: Wo er zustimmt, verschiebt er seine Empfehlung, ergänzt eine Option oder zieht einen Befund zurück, wo nicht, sagt er warum.
+Die Karte beginnt dann mit dem, was der Berater gesagt hat: ob er zustimmt, welche Option er wählt und warum, und was der Prüfer geändert hat.
+Die Wahl des Beraters ist auch an dieser Option markiert, und was er geprüft hat, ist eingeklappt.
 Ist das Review schon geschlossen, zeigt die Karte den Rat so, wie er gegeben wurde.
 Nachdem sich die Karte geändert hat, heißt der Knopf **Erneut beraten**.
 Automatisch entscheiden und Wischen drücken ihn nie.

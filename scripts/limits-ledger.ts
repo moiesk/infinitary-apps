@@ -38,7 +38,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     // The approved plan for Advise on review findings: up to two new options a question.
     NEW_OPTIONS_MAX: {
       rests: "consent",
-      way: "an advisor that sees more than two better options offers its best two; the person still writes any other answer in on the card",
+      way: "an adviser that sees more than two better options offers its best two; the person still writes any other answer in on the card",
     },
   },
   // A voice pass on a graphics card takes seconds; one on Microsoft's software

@@ -343,7 +343,9 @@ Cuando una revisión independiente necesita tu elección, su tarjeta **Hallazgo 
 Púlsalo para que otro modelo sopese los hallazgos antes de que respondas: lee el cambio, la tarjeta, tus palabras y los informes, nunca la conversación del revisor ni la de quien construyó el cambio, y dice para cada pregunta si el hallazgo es correcto, qué opción elegiría y si falta una mejor.
 No se responde ni se cierra nada.
 La tarjeta sale de tu pila y vuelve cuando el revisor ha respondido al consejo, o al instante si el consejo no pudo hacerse; puedes abrirla antes de las mismas formas que un plan que está fuera por su crítica.
-El revisor revisa la misma tarjeta: mueve su recomendación, añade una opción o retira un hallazgo donde está de acuerdo, dice por qué donde no lo está y pliega el consejo en la tarjeta.
+El revisor revisa la misma tarjeta: mueve su recomendación, añade una opción o retira un hallazgo donde está de acuerdo y dice por qué donde no lo está.
+La tarjeta empieza entonces con lo que dijo el asesor: si está de acuerdo, qué opción elige y por qué, y qué cambió el revisor.
+La elección del asesor también aparece marcada en esa opción, y lo que comprobó queda plegado.
 Si la revisión ya se cerró, la tarjeta muestra el consejo tal como se dio.
 Después de que la tarjeta cambie, el botón dice **Aconsejar de nuevo**.
 Decidir automáticamente y deslizar nunca lo pulsan.

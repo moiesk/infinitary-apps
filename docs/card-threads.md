@@ -473,8 +473,7 @@ A line saved before revisions kept their links says its links are unavailable (`
 **A quiet revision** updates a decision without bringing it back or counting it as new.
 What a decision asks is its title, the fields its body asks in (`cardFormKey` in `src/shared/cardQuestions.ts`: inputs, selects, text areas, their labels and legends, and the body's scripts), its buttons, and, when its body has no field or is a playable preview, the body itself, as a plan the buttons agree to is (`askedChange` in `src/shared/quietRevision.ts`).
 A plan card's Critique button and Critique line,
-and a Review finding card's Advise button,
-Advice line and unanswered advice,
+and a Review finding card's Advise button and Advice block,
 are the app's own,
 redrawn as a second read starts,
 runs and ends,

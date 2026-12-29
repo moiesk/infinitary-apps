@@ -343,7 +343,9 @@ Quando uma revisão independente precisa da sua escolha, o cartão **Constataç�
 Aperte para que outro modelo pese as constatações antes de você responder: ele lê a mudança, o cartão, suas palavras e os relatórios, nunca a conversa do revisor nem a de quem construiu a mudança, e diz para cada pergunta se a constatação está correta, qual opção escolheria e se falta uma melhor.
 Nada é respondido nem fechado.
 O cartão sai da sua pilha e volta quando o revisor já respondeu ao conselho, ou na hora se o conselho não pôde rodar; você pode abri-lo antes das mesmas formas que um plano fora durante a crítica.
-O revisor revisa o mesmo cartão: move a recomendação, acrescenta uma opção ou retira uma constatação onde concorda, diz por quê onde não concorda e recolhe o conselho no cartão.
+O revisor revisa o mesmo cartão: move a recomendação, acrescenta uma opção ou retira uma constatação onde concorda e diz por quê onde não concorda.
+O cartão então começa com o que o conselheiro disse: se concorda, qual opção escolhe e por quê, e o que o revisor mudou.
+A escolha do conselheiro também aparece marcada nessa opção, e o que ele verificou fica recolhido.
 Se a revisão já foi fechada, o cartão mostra o conselho como foi dado.
 Depois que o cartão muda, o botão passa a ser **Aconselhar de novo**.
 Decidir automaticamente e deslizar nunca apertam esse botão.
