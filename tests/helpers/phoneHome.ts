@@ -1916,7 +1916,10 @@ export async function startPhoneHome(
           break;
         }
         case "POST draft-card": {
-          const raised = await raiseDraftCard(core, draftCards++);
+          let body = "";
+          for await (const chunk of request) body += chunk.toString();
+          const { asks } = JSON.parse(body || "{}") as { asks?: "first" | "again" };
+          const raised = await raiseDraftCard(core, draftCards++, asks);
           draftCardId = raised.cardId;
           draftChanges.length = 0;
           result = raised;
