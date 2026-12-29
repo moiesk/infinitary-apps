@@ -7,7 +7,7 @@ What the first mate is told: nothing new.
 
 What a crewmate is told, outside the first mate's contract but served the same way:
 
-- The adviser's brief (`renderReviewAdviceBrief`): its reason is one sentence of at most 30 words, since the card shows it as written. It is spelled adviser throughout.
+- The adviser's brief (`renderReviewAdviceBrief`): its reason is one sentence giving the one reason that decides, aimed at 20 words and never past 30, since the card shows it as written. Told only the cap, a real model passed it by a word or two on two of four past findings. It is spelled adviser throughout.
 - The reviewer's wake `review-advice`: a new option it adds takes the id the adviser gave as its input's value, so the app can tell that option was added. Its fold is What I did with the advice and quotes none of the advice, which the app shows itself.
 
 Sentences changed, each marked:

@@ -150,7 +150,7 @@ export function renderReviewAdviceBrief(facts: ReviewAdviceFacts): string {
     "2. Weigh each option by what it does for people using the project against its cost, how hard it is to undo, the captain's words and the approved plan. The words and the plan outrank your own taste.",
     "3. Offer a new option only when it is clearly better than every listed one for this change, in a dozen words at most with its rough size; never a rewording of a listed one. Most questions need none.",
     "4. Pick one option: a listed option's value exactly as written above, or your new option's id. Picking the recommended option is the right answer whenever it holds up; do not differ to be useful.",
-    `5. Say why in one sentence of at most ${REASON_WORDS_MAX} words that a person can weigh without reading code. The card shows it as you write it.`,
+    `5. Say why in one sentence that a person can weigh without reading code: aim for 20 words and never pass ${REASON_WORDS_MAX}. Give the one reason that decides it. The card shows it as you write it.`,
     "",
     "Answer every question above, each by its control name. Judge only these findings: raise no new ones about the change. Use blocked, with blocked_reason, only when you could not read the card or the change.",
     "",
