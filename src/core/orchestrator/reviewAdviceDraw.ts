@@ -270,7 +270,7 @@ function changeFacts(outcome: QuestionOutcome): Said[] {
 
 /** How to choose a new option the card does not have; nothing once the card asks the question no more. */
 function writeInFact(outcomes: readonly QuestionOutcome[]): Said[] {
-  const lacking = outcomes.filter(({ now, missing }) => now && missing.length > 0);
+  const lacking = outcomes.filter(({ entry, now, added }) => now && entry?.new_options.some(({ id }) => !added.includes(id)));
   if (lacking.length === 0) return [];
   if (lacking.some(({ now }) => !now?.writeIn)) return [said("cardAdviserNewByReply")];
   const [only] = outcomes;
