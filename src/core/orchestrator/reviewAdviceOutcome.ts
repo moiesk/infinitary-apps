@@ -177,7 +177,7 @@ export function adviceOutcome(
   const toldVersion = run.toldVersion ?? run.version;
   const answered = run.toldAt !== undefined && version !== toldVersion;
   const order = (run.asked ?? asked).map((question) => question.name);
-  const known = order.flatMap((name) => {
+  const known = order.flatMap((name): { name: string; entry: AdvisedQuestion | undefined }[] => {
     const entries = questions.filter((entry) => entry.question === name);
     if (entries.length > 0) return entries.map((entry) => ({ name, entry }));
     return run.asked ? [{ name, entry: undefined }] : [];

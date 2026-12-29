@@ -307,7 +307,7 @@ describe("CardNotifier", () => {
     it("a finding card shows its reviewer's first sentence, past the Advice block that opens it", () => {
       const body =
         '<p>The daily card and the thread both show the line.</p><fieldset><legend>Where should it show?</legend><label><input type="radio" name="where" value="daily" data-inf-recommended> On the daily card</label><label><input type="radio" name="where" value="own"> On a card of its own</label></fieldset>';
-      const asked = askedQuestions({ body, actions: [] });
+      const asked = askedQuestions({ title: "Show the line once", body, actions: [] });
       const drawn = drawnWithAdvice(
         { title: "Show the line once", body, actions: [{ id: "send", label: "Send my choice" }] },
         {

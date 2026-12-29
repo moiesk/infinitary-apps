@@ -1,6 +1,7 @@
 import { escapeHtml } from "@shared/cardBodyMarkup";
 import { DECLINE_ACTION_ID } from "@shared/cardLeave";
 import { questionForms } from "@shared/cardQuestions";
+import type { MessageName } from "@shared/i18n/messages.generated";
 import * as m from "@shared/i18n/messages.generated";
 import { type Said, said, saidMark, saidPart } from "@shared/i18n/said";
 import { SWITCH_MISS_MESSAGES } from "@shared/modelSwitch";
@@ -107,7 +108,6 @@ export function adviseActionFor(
   };
 }
 
-type Facts = Parameters<typeof said>[0];
 /** Each lead's words by what the reviewer did: a card with one question, then one of several questions' rows. */
 const HEADLINES = {
   wrong: {
@@ -135,35 +135,32 @@ const HEADLINES = {
     kept: "cardAdviserOptionLeftOut",
     unsaid: "cardAdviserOption",
   },
-} as const satisfies Partial<Record<AdviceLead, Record<string, Facts>>>;
+} as const satisfies Partial<Record<AdviceLead, Record<string, MessageName>>>;
 
-const ROW_WORDS = {
+const FINDING_ROWS = {
   wrong: {
     followed: "cardAdviserRowWrongWithdrawn",
     kept: "cardAdviserRowWrongKept",
     unsaid: "cardAdviserRowWrong",
-  },
-  "option-picked": {
-    followed: "cardAdviserRowOptionAdded",
-    kept: "cardAdviserRowOptionLeftOut",
-    unsaid: "cardAdviserRowOption",
-  },
-  pick: {
-    followed: "cardAdviserRowPickMoved",
-    kept: "cardAdviserRowPickKept",
-    unsaid: "cardAdviserRowPick",
   },
   partly: {
     followed: "cardAdviserRowPartlySame",
     kept: "cardAdviserRowPartly",
     unsaid: "cardAdviserRowPartly",
   },
-  option: {
-    followed: "cardAdviserRowOptionAdded",
-    kept: "cardAdviserRowOptionLeftOut",
-    unsaid: "cardAdviserRowOption",
-  },
-} as const satisfies Partial<Record<AdviceLead, Record<string, Facts>>>;
+} as const satisfies Partial<Record<AdviceLead, Record<string, MessageName>>>;
+
+const NEW_OPTION_ROW = {
+  followed: "cardAdviserRowOptionAdded",
+  kept: "cardAdviserRowOptionLeftOut",
+  unsaid: "cardAdviserRowOption",
+} as const satisfies Record<string, MessageName>;
+
+const PICK_ROW = {
+  followed: "cardAdviserRowPickMoved",
+  kept: "cardAdviserRowPickKept",
+  unsaid: "cardAdviserRowPick",
+} as const satisfies Record<string, MessageName>;
 
 /** The app's words where a verdict names no model. */
 const by = (run: ReviewAdviceRun): { model: string } => ({ model: run.model ?? "" });
@@ -202,11 +199,11 @@ function rowWordsOf(outcome: QuestionOutcome): Said {
   if (lead === "agrees") return said("cardAdviserRowAgrees");
   if (lead === "before") return said("cardAdviserRowBefore");
   if (lead === "unread") return said("cardAdviserRowUnread");
-  const words = ROW_WORDS[lead][answer];
-  if (lead === "pick") return said(words, { option: optionWords(outcome, entry?.pick ?? "") });
+  if (lead === "pick")
+    return said(PICK_ROW[answer], { option: optionWords(outcome, entry?.pick ?? "") });
   if (lead === "option" || lead === "option-picked")
-    return said(words, { option: optionWords(outcome, namedOption(outcome)) });
-  return said(words);
+    return said(NEW_OPTION_ROW[answer], { option: optionWords(outcome, namedOption(outcome)) });
+  return said(FINDING_ROWS[lead][answer]);
 }
 
 /** The pick, and what it is to be weighed against: the recommendation it moved from or the one kept, and each other new option. */
