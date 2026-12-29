@@ -52,11 +52,11 @@ export const carriedPicks: Scenario =
   ({ isFirstmate, wantsStream, latestUserTail, hasToolResults }): ScenarioAnswer | undefined => {
     if (!isFirstmate || !wantsStream || hasToolResults) return undefined;
     const at = ASKED.findIndex((card) => latestUserTail.includes(`${ASK_AGAIN_PROMPT} ${card.id}`));
-    const next = ASKED[at + 1];
-    if (at < 0 || !next) return undefined;
+    const [asked, next] = at < 0 ? [] : ASKED.slice(at);
+    if (!asked || !next) return undefined;
     return {
       calls: [
-        { name: "close_card", args: { card_id: ASKED[at]?.id, reason: WITHDRAW_REASON } },
+        { name: "close_card", args: { card_id: asked.id, reason: WITHDRAW_REASON } },
         {
           name: "emit_card",
           args: {
@@ -64,7 +64,6 @@ export const carriedPicks: Scenario =
             title: next.title,
             body: surveyBody(MORE_BOATS),
             task_id: SURVEY_TASK,
-            asking: true,
             actions: [
               { id: "start", label: "Start the survey", default: true },
               { id: "later", label: "Not now" },
