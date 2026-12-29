@@ -211,7 +211,7 @@ describe("Advise on a Review finding card", () => {
     expect(note?.body).toContain(m.cardAdviserNothingWaits());
     expect(note?.body).toContain("src/board.ts:40 drops the third tide only in winter.");
     expect(note?.actions).toEqual([]);
-    expect(h.stacked()).toBe(true);
+    expect(note && onStage(note)).toBe(true);
   });
 
   it("comes back at once with the reason when the adviser could not read, and tells the reviewer nothing", async () => {
