@@ -125,7 +125,7 @@ const HEADLINES = {
     unsaid: "cardAdviserPick",
   },
   partly: {
-    followed: "cardAdviserPartlySame",
+    followed: "cardAdviserPartly",
     kept: "cardAdviserPartly",
     unsaid: "cardAdviserPartly",
   },

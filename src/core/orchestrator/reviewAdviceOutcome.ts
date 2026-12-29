@@ -105,7 +105,7 @@ function outcomeOf(
   // A reviewer who added an option under a value of their own may have added
   // the adviser's, so only a card whose options are accounted for lacks it.
   const absent = newIds.filter((id) => !added.includes(id));
-  const missing = answered && options !== "same" ? [] : absent;
+  const missing = absent;
   const mayBePick =
     entry !== undefined &&
     absent.includes(entry.pick) &&
