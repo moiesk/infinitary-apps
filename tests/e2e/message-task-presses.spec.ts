@@ -618,6 +618,11 @@ test("Start now on a task that waits for room is drawn before the link carries i
       await page.keyboard.press("Enter");
       const asking = boardConfirm(page, second.key);
       await expect(asking.card).toHaveAttribute("data-board-confirm", "start-anyway");
+      await page.waitForTimeout(1000);
+      await expect(asking.card).toBeVisible();
+      await expect(tile).not.toHaveAccessibleName(/· Starting/);
+      expect((await second.detail()).startAttempt).toBeUndefined();
+      console.log(`[seen] start-now-at-press: a second after the board asked, unanswered, the tile reads "${await tile.getAttribute("aria-label")}"`);
       link.hold("to the home");
       await pressKey(asking.go, "Enter");
       await expect(tile).toHaveAccessibleName(/· Starting/);
@@ -631,9 +636,15 @@ test("Start now on a task that waits for room is drawn before the link carries i
     await test.step("from the record, by the pointer", async () => {
       await openRecord(page, third.key, id);
       await recordBarButton(page, "next").click();
+      await expect(recordCard(page).locator("[data-record-start-anyway-confirm]")).toBeVisible();
+      await page.waitForTimeout(1000);
+      await expect(recordCard(page).locator("[data-record-start-anyway-confirm]")).toBeVisible();
+      await expect(recordBar(page)).not.toHaveAttribute("data-record-next", "starting");
+      console.log(`[seen] start-now-at-press: a second after the record asked, unanswered, its next step reads "${await recordBar(page).getAttribute("data-record-next")}"`);
       link.hold("to the home");
       await recordCard(page).locator("[data-record-start-anyway-confirm]").click();
       await expect(recordBar(page)).toHaveAttribute("data-record-next", "starting");
+      console.log("[seen] start-now-at-press: confirmed with the link held, the record reads Starting");
       expect((await third.detail()).startAttempt).toBeUndefined();
       link.release();
       await expectState(third, "started");
