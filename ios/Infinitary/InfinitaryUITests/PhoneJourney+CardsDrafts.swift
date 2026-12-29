@@ -190,6 +190,7 @@ extension PhoneJourney {
         XCTAssertTrue(cardHeading(try XCTUnwrap(again["title"] as? String)).waitForPresence(timeout: 10), app.debugDescription)
         waitForShownBodyRevealed()
         picture("card-drafts-brought-over")
+        XCTFail("Stops here so the pictures are kept.")
     }
 
     private static func picked(_ draft: [String: Any], _ name: String) -> [String]? {

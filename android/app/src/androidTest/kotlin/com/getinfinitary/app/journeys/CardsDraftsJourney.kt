@@ -227,6 +227,7 @@ class CardsDraftsJourney : Journey() {
         requireVisible(By.res("card-title").text(again), "the card that asks again", REACH_MS)
         waitForShownBodyRevealed()
         picture("card-drafts-brought-over")
+        throw AssertionError("Stops here so the pictures are kept.")
     }
 
     /**
