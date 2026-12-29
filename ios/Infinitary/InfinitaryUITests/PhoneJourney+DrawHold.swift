@@ -47,9 +47,13 @@ extension PhoneJourney {
         try await Task.sleep(for: .milliseconds(300))
         let target = try await raise()
         XCTAssertTrue(target.waitForPresence(timeout: 10), app.debugDescription)
-        let held = waitForPhonePredicate(NSPredicate { _, _ in DrawHold.held > 0 }, object: nil, timeout: 20) == .completed
-        XCTAssertTrue(held, "The body never drew")
+        // The notification arrives on the main queue, which a nested run loop inside this async test never drains.
+        for _ in 0..<200 where DrawHold.held == 0 { try await Task.sleep(for: .milliseconds(50)) }
+        let marker = app.descendants(matching: .any).matching(identifier: "frame-drawn").firstMatch
         let before = target.frame, body = bodyFrame
+        let holding = !marker.exists
+        print("DRAW-HOLD \(name) before the press: held=\(DrawHold.held) holding=\(holding) body=\(body) target=\(before)")
+        XCTAssertTrue(DrawHold.held > 0 && holding, "The body's draw was not held\n\(app.debugDescription)")
         let start = Date()
         var release = releaseAt ?? 0
         if let releaseAt {
