@@ -165,7 +165,9 @@ let englishPhone = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         if let steady { waitForSteadyTarget(steady) }
         // The runner's and backboardd's records share the simulator's clock; the tap's touch screen attaches after this.
         let since = Date().timeIntervalSince1970 * 1000
+        DrawHold.beforeTap?()
         tap()
+        DrawHold.tapped = Date()
         guard !PhoneFailures.recorded, let outcome = phoneTouchOutcome(since: since) else { return }
         if outcome["outcome"] as? String != "delivered" { print("Touch outcome: \(outcome)") }
         guard outcome["outcome"] as? String == "discarded", let proof = outcome["proof"] as? String else { return }

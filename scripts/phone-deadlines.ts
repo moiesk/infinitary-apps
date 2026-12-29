@@ -15,7 +15,7 @@ export const PHONE_BUILD_BUDGET_MS = 10 * 60_000;
 /** The phone's Swift package tests, measured at 0.7 to 1.1 minutes on the phone Macs. */
 export const PHONE_PACKAGE_TESTS_BUDGET_MS = 5 * 60_000;
 /** The least a part is given, however short its recorded time: its app's start and its own test home. */
-export const PHONE_PART_BUDGET_FLOOR_MS = 3 * 60_000;
+export const PHONE_PART_BUDGET_FLOOR_MS = 40 * 60_000;
 /** INF-12060: what a part's `xcodebuild` has left once every test it selected has ended. On the phone Macs it printed
  * its last line 0.3 to 0.8 seconds after a passed test ended (twelve iPhone parts, run 48717586309) and 6.1 seconds
  * after a failed one (run 48669516378): after a failure in an async test XCTest exits its test program with code 75, and

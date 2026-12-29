@@ -522,7 +522,8 @@ import SwiftUI
         case "drawn":
             let drawnHeight = max(48, min(100_000, payload["height"].numeric ?? 48))
             bodyHeight = drawnHeight
-            if heightLag > 0 {
+            if part == .body, CardDrawHold.shared?.take({ [weak self] in self?.height = drawnHeight }) == true {
+            } else if heightLag > 0 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + heightLag) { [weak self] in self?.height = drawnHeight }
             } else { height = drawnHeight }
             if !drawn { drawn = true; onDrawn?() }
@@ -895,5 +896,45 @@ struct CardWatchdog {
         }
         if cache.values.reduce(0, { $0 + $1.0.count }) + result.0.count <= 32 * 1024 * 1024 { cache[url.absoluteString] = result }
         return result
+    }
+}
+
+/// Temporary: holds each body's drawn height, once armed, until the phone journey releases it.
+@MainActor final class CardDrawHold {
+    static let shared: CardDrawHold? = {
+        #if targetEnvironment(simulator)
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["INFINITARY_ISOLATED_PHONE_TEST"] == "1", environment["INFINITARY_TEST_HOLD_DRAW"] == "1" else { return nil }
+        return CardDrawHold()
+        #else
+        return nil
+        #endif
+    }()
+    private var armed = false
+    private var waiting: [() -> Void] = []
+
+    private init() {
+        let center = CFNotificationCenterGetDarwinNotifyCenter()
+        CFNotificationCenterAddObserver(center, nil, { _, _, _, _, _ in
+            MainActor.assumeIsolated { CardDrawHold.shared?.armed = true }
+        }, "com.getinfinitary.test.arm-draw" as CFString, nil, .deliverImmediately)
+        CFNotificationCenterAddObserver(center, nil, { _, _, _, _, _ in
+            MainActor.assumeIsolated { CardDrawHold.shared?.release() }
+        }, "com.getinfinitary.test.release-draw" as CFString, nil, .deliverImmediately)
+    }
+
+    private func release() {
+        armed = false
+        let ready = waiting
+        waiting = []
+        for apply in ready { apply() }
+    }
+
+    func take(_ apply: @escaping () -> Void) -> Bool {
+        guard armed else { return false }
+        waiting.append(apply)
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(),
+                                             CFNotificationName("com.getinfinitary.test.held-draw" as CFString), nil, nil, true)
+        return true
     }
 }

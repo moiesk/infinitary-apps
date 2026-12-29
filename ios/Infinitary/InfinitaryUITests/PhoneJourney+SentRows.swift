@@ -107,6 +107,9 @@ extension PhoneJourney {
         showCard(title)
         let cue = app.buttons["thread-cue"]
         XCTAssertTrue(cue.waitForPresence(timeout: 10), app.debugDescription)
+        print("DRAW-HOLD sent-rows at the press: drawn=\(app.descendants(matching: .any).matching(identifier: "frame-drawn").firstMatch.exists) body=\(app.webViews["card-body"].frame) cue=\(cue.frame)")
+        waitForShownBodyRevealed()
+        print("DRAW-HOLD sent-rows once drawn: body=\(app.webViews["card-body"].frame) cue=\(cue.frame)")
         tapOnPhone(cue)
         let back = app.descendants(matching: .any).matching(identifier: "card-back").firstMatch
         XCTAssertTrue(back.waitForPresence(timeout: 10), app.debugDescription)

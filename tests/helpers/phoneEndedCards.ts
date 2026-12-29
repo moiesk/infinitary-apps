@@ -33,16 +33,18 @@ export async function raiseEndedCard(core: Core) {
   return readings(id, shown.title, endedLineOf("firstmate", reason).line);
 }
 
+let raised = 0;
+
 /** INF-18590: a task fails before the captain answers the question they saw, so it stays, ended. */
 export async function raiseTaskEndedCard(core: Core) {
   await clearPhoneCards(core);
   const { supervisor, tasks } = core.services;
   const task = seedTask(tasks, {
-    id: "ended-charts",
+    id: `ended-charts-${++raised}`,
     title: "Publish the charts",
     status: "idle",
   });
-  const id = "card-ended-charts";
+  const id = `card-ended-charts-${raised}`;
   const title = "Make the charts repository public?";
   supervisor.cards.put({
     id,

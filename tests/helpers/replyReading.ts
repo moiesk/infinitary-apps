@@ -68,6 +68,7 @@ export function seedReplyReading(tasks: TaskService, broadcastEvent?: (event: Fm
  * crewmate's note to type a line under, which is not a message; and `conversation-mate-card`, a first mate card to
  * type a line under, which is also a message and keeps its reply line.
  */
+let raised = 0;
 export function raiseConversationCard(core: Core, command?: string) {
   const firstmate = (card: Parameters<Core["services"]["supervisor"]["addFirstmateCard"]>[0]) => ({
     id: core.services.supervisor.addFirstmateCard(card),
@@ -109,7 +110,7 @@ export function raiseConversationCard(core: Core, command?: string) {
       });
     default: {
       const task = seedTask(core.services.tasks, {
-        id: "phone-conversation-crew",
+        id: `phone-conversation-crew-${++raised}`,
         title: "Chart the harbour soundings",
         status: "idle",
         shape: { kind: "research", deliverable: "answer" },

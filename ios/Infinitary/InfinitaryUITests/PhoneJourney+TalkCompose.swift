@@ -5,6 +5,7 @@ extension PhoneJourney {
     /// INF-2125 direction C, the first of the talk tests split from testTalkAndTasks: a photo and typed words, the draft
     /// kept across tabs, rotation and sheets, and the ask sent with its photo.
     func testComposeAndSend() async throws {
+        if DrawHold.probing { return try await probeReply() }
         try await launchJoined()
         // The single journey reached this part with the cards part's hero card on the stage, after a relaunch.
         _ = try await home("empty-cards")

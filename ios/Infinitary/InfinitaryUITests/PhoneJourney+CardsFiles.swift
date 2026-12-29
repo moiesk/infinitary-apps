@@ -15,6 +15,7 @@ extension PhoneJourney {
     /// simulator's own app folder: a copy is there while its viewer shows and gone once the viewer closes, the card goes,
     /// or the app starts again; Cancel removes a partial copy while the computer still holds the next piece.
     func testCardFiles() async throws {
+        if DrawHold.probing { return try await probeFile() }
         try await launchJoined()
         let fixture = try await home("answer-note-fixture")
         let title = try XCTUnwrap(fixture["title"] as? String)

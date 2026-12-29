@@ -5,6 +5,7 @@ extension PhoneJourney {
     /// INF-2125 direction C, the first of the cards tests split from testCards: the merge card, the asked line and readiness.
     /// INF-1574: every cards test keeps testCards' late retried body, so each check reads the same card timing it did.
     func testMergeCard() async throws {
+        if DrawHold.probing { return try await probeThread() }
         // INF-1574: a retried body's drawn height reaches its native frame three seconds late, as on a loaded computer,
         // so the stalled-answer check sees a body that is drawn but still clipped by its placeholder.
         app.launchEnvironment["INFINITARY_TEST_RETRIED_CARD_LAG"] = "3"
