@@ -754,7 +754,7 @@
   "cardReviewModelChevron": "Escolher um modelo para {button}",
   "cardReviewModelChevronPicked": "Escolher um modelo para {button}, agora {model}. Delete limpa",
   "cardReviewModelHead": "{button} com",
-  "cardReviewModelNoMenu": "Este botão não tem menu agora",
+  "cardReviewModelNoMenu": "Este botão não oferece um menu de modelos agora",
   "cardReviewModelNoRouting": "Não é possível ler os modelos onde esta revisão rodaria",
   "cardReviewModelNone": "Nenhum modelo deste nível pode fazer esta revisão agora",
   "cardReviewModelPlanned": "Planejou isto",
