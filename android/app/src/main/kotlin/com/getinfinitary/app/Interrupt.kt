@@ -50,7 +50,7 @@ internal fun InterruptButton(session: PhoneSession, stopping: Boolean, after: Dp
     val palette = LocalPalette.current
     val label = if (stopping) PhoneMessages.`shellInterrupting`() else PhoneMessages.`commandFirstmateInterrupt`()
     IconButton(
-        onClick = { session.pressInterrupt() }, enabled = true,
+        onClick = { }, enabled = true,
         modifier = modifier.size(40.dp + after, 40.dp).alpha(if (stopping) 0.4f else 1f).testTag("interrupt-first-mate")
             .semantics { contentDescription = label },
     ) {

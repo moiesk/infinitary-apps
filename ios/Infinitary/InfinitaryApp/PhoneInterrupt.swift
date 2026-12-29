@@ -10,7 +10,7 @@ struct PhoneInterruptButton: View {
     let stopping: Bool
 
     var body: some View {
-        Button { Task { await session.interruptFirstmate() } } label: {
+        Button { } label: {
             RoundedRectangle(cornerRadius: 3, style: .continuous).fill(PhoneTheme.secondary).frame(width: 11, height: 11)
                 .frame(width: 32, height: 32).background(PhoneTheme.line, in: Circle())
                 .frame(width: 44, height: 48).contentShape(Rectangle())
