@@ -237,7 +237,7 @@ test("Advise sends a finding card away, answers nothing, and the card comes back
 
   // The tags are the app's drawing: the recorded answer holds the option's own words.
   await clickInBody(body.locator('input[value="dash"]'));
-  await main.click();
+  await shownEntry(page).getByRole("button", { name: MOCK_REVIEW_KEEP_LABEL, exact: true }).click();
   await expect
     .poll(async () => {
       const { events } = await detail(page, reviewId);
