@@ -61,8 +61,10 @@ const saved = (page: Page, card: AskedCard) =>
 
 /** Asks the first mate to ask `card` again, once the window has saved what is picked there: it sends picks after a short quiet. */
 async function askAgain(page: Page, card: AskedCard, next: AskedCard) {
-  const picks = await picked(page, card);
-  await expect.poll(async () => Object.values(await saved(page, card)).flat()).toEqual(picks);
+  const picks = (await picked(page, card)).sort();
+  await expect
+    .poll(async () => Object.values(await saved(page, card)).flat().sort())
+    .toEqual(picks);
   await promptInput(page).fill(`${ASK_AGAIN_PROMPT} ${card.id}`);
   await promptInput(page).press("Enter");
   await expect
