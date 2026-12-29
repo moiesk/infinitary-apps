@@ -214,15 +214,34 @@ test("Advise sends a finding card away, answers nothing, and the card comes back
   await expect(block).toHaveAttribute("data-state", "warn");
   const checked = block.getByText("src/meter.ts:40", { exact: false });
   await expect(checked).toBeHidden();
-  await expect(
-    option(
-      page,
-      `${REVIEW_ADVICE_NEW_OPTION}, one line ${DEFAULT_WORDS} ${m.cardAdviserAdvisersPick()}`,
-    ),
-  ).toBeVisible();
-  await expect(
-    option(page, `Say Nothing yet, one line ${m.cardAdviserWasRecommended()}`),
-  ).toBeVisible();
+  const mark = (value: string) => body.locator(`[data-inf-tradeoff-pick="${value}"]`);
+  const tagsOf = (value: string) =>
+    mark(value)
+      .locator("[data-inf-advice-tag]")
+      .evaluateAll((all) =>
+        all.map((tag) => [
+          tag.getAttribute("data-inf-advice-tag"),
+          tag.getAttribute("data-inf-words"),
+          tag.textContent,
+        ]),
+      );
+  console.log(
+    "PROOF chart tags",
+    JSON.stringify({
+      keep: await tagsOf("keep"),
+      change: await tagsOf("change"),
+      dash: await tagsOf("dash"),
+    }),
+  );
+  expect(await tagsOf("dash")).toEqual([
+    ["recommended", "", ""],
+    ["pick", m.cardAdviserAdvisersPick(), ""],
+  ]);
+  expect(await tagsOf("change")).toEqual([
+    ["recommended", "", ""],
+    ["was", m.cardAdviserWasRecommended(), ""],
+  ]);
+  expect(await tagsOf("keep")).toEqual([]);
   await expect(
     shownEntry(page).getByRole("button", { name: m.cardReviewAdviceAgain(), exact: true }),
   ).toBeVisible();
@@ -251,7 +270,9 @@ test("Advise sends a finding card away, answers nothing, and the card comes back
   });
 
   // The tags are the app's drawing: the recorded answer holds the option's own words.
-  await clickInBody(body.locator('input[value="dash"]'));
+  await clickInBody(mark("dash"));
+  await expect(mark("dash")).toHaveAttribute("data-inf-tradeoff-picked", "");
+  await regionShot(shownEntry(page), evidence("proof-chart-picked.png"));
   await shownEntry(page).getByRole("button", { name: MOCK_REVIEW_KEEP_LABEL, exact: true }).click();
   await expect
     .poll(async () => {
@@ -260,6 +281,10 @@ test("Advise sends a finding card away, answers nothing, and the card comes back
       return Array.isArray(answers) && answers.find((answer) => answer.name === "later-copy");
     })
     .toMatchObject({ values: ["dash"], labels: [`${REVIEW_ADVICE_NEW_OPTION}, one line`] });
+  const answered = (await detail(page, reviewId)).events.findLast(
+    (event) => event.kind === "card_resolved",
+  );
+  console.log("PROOF recorded answer", JSON.stringify(answered?.data?.answers));
 });
 
 test("A finding card comes back saying whether its adviser agrees, what it picks and what the reviewer did", async () => {

@@ -52,6 +52,10 @@ const revisedBody = MOCK_REVIEW_ASK_CARD.body
     "</label><p>The reviewer picks Nothing yet, because you retired Later.</p>",
     `</label><label><input type="radio" name="later-copy" value="dash" data-inf-recommended> ${REVIEW_ADVICE_NEW_OPTION}, one line</label><p>The reviewer now picks the dash, because it needs no new word.</p>`,
   )
+  .replace(
+    "</fieldset>",
+    '<table data-inf-tradeoff><tr><td></td><th>Ship fast</th><th>User experience</th></tr><tr data-inf-option="keep"><td>Keep the copy</td><td data-inf-level="high">no work</td><td data-inf-level="low">a retired word</td></tr><tr data-inf-option="change"><td>Nothing yet</td><td data-inf-level="medium">one line</td><td data-inf-level="medium">a new word</td></tr><tr data-inf-option="dash"><td>A dash</td><td data-inf-level="medium">one line</td><td data-inf-level="high">no new word</td></tr></table></fieldset>',
+  )
   .concat(
     `<details><summary>${REVIEW_ADVICE_FOLD}</summary><ul><li>Added the dash and moved the recommendation to it.</li></ul></details>`,
   );

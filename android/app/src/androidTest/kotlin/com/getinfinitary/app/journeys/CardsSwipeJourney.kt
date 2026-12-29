@@ -38,6 +38,7 @@ class CardsSwipeJourney : CardBodyJourney() {
         launchFresh()
         join()
         cardTitle("Your phone is reading your Mac")
+        adviceProofPictures()
         val fixture = home("swipe-decide-fixture")
         val direct = fixture.getString("direct")
         val menu = fixture.getString("menu")
@@ -355,6 +356,37 @@ class CardsSwipeJourney : CardBodyJourney() {
      * The ask, an "advise" button on review finding cards "somewhat similar to critique": a tap reaches the computer as
      * advice, answers nothing and takes the card off the deck; once the advice ends the finding is back with its line.
      */
+    private fun adviceProofPictures() {
+        val fixture = home("advice-pictures-fixture")
+        val titles = listOf("agrees", "chart").map { it to fixture.getString(it) }
+        requireVisible(By.res("card-title"), "an advised card")
+        fun shoot(look: String) {
+            for ((name, title) in titles) {
+                showCard(title)
+                waitForShownBodyRevealed()
+                picture("advice-$name-$look-1")
+                val x = device.displayWidth / 2
+                val y = device.displayHeight
+                for (step in 2..(if (look == "large") 6 else 4)) {
+                    device.swipe(x, y * 65 / 100, x, y * 35 / 100, 60)
+                    CardNodes.awaitSettled()
+                    picture("advice-$name-$look-$step")
+                }
+            }
+        }
+        night(false)
+        shoot("light")
+        night(true)
+        shoot("dark")
+        night(false)
+        device.executeShellCommand("settings put system font_scale 1.5")
+        launch()
+        reach()
+        shoot("large")
+        device.executeShellCommand("settings put system font_scale 1.0")
+        fail("The advice pictures are taken; a failed class keeps its pictures")
+    }
+
     private fun findingAdvice() {
         val fixture = home("swipe-finding-fixture")
         val finding = fixture.getString("finding")

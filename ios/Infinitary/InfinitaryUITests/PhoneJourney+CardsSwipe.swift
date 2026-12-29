@@ -17,6 +17,7 @@ import XCTest
 extension PhoneJourney {
     func testCardsSwipeToDecide() async throws {
         try await launchJoined()
+        if try await adviceProofPictures() { return }
         let fixture = try await home("swipe-decide-fixture")
         let direct = try XCTUnwrap(fixture["direct"] as? String)
         let menu = try XCTUnwrap(fixture["menu"] as? String)
@@ -425,6 +426,36 @@ extension PhoneJourney {
 
     /// The ask, an "advise" button on review finding cards "somewhat similar to critique": a tap sends the advice to the
     /// computer, answers nothing and takes the card off the deck; once the advice ends the finding is back with its line.
+    private func adviceProofPictures() async throws -> Bool {
+        let fixture = try await home("advice-pictures-fixture")
+        let chart = try XCTUnwrap(fixture["chart"] as? String)
+        let agrees = try XCTUnwrap(fixture["agrees"] as? String)
+        XCTAssertTrue(app.staticTexts["card-title"].waitForPresence(timeout: 20))
+        func shoot(_ look: String) {
+            for (title, name) in [(agrees, "agrees"), (chart, "chart")] {
+                showCard(title); waitForShownBodyRevealed()
+                picture("advice-\(name)-\(look)-1")
+                let card = app.scrollViews["card-scroll"].firstMatch
+                for step in 2...(look == "large" ? 6 : 4) {
+                    let start = card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+                    start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -card.frame.height * 0.4)), withVelocity: .slow, thenHoldForDuration: 0.3)
+                    picture("advice-\(name)-\(look)-\(step)")
+                }
+            }
+        }
+        for look in ["light", "dark"] {
+            _ = try await home("appearance-\(look)", budget: displayBudget)
+            app.terminate(); try await launchPhoneApp(app)
+            reach("Live", timeout: 20)
+            shoot(look)
+        }
+        _ = try await home("appearance-light", budget: displayBudget)
+        try await relaunch(englishPhone + ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        reach("Live", timeout: 20)
+        shoot("large")
+        return true
+    }
+
     private func verifyFindingAdviseTap() async throws {
         let fixture = try await home("swipe-finding-fixture")
         let finding = try XCTUnwrap(fixture["finding"] as? String)

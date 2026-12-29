@@ -2,14 +2,21 @@ import { readFileSync, writeFileSync } from "node:fs";
 import type { Core } from "@core/index";
 import { keepPlanShown, planCritiqueOf, withPlanCritique } from "@core/orchestrator/planCritiques";
 import {
+  askedQuestions,
+  drawnWithAdvice,
+  recommendedPicksOf,
+} from "@core/orchestrator/reviewAdviceDraw";
+import {
   keepFindingShown,
   reviewAdviceOf,
   withReviewAdvice,
 } from "@core/orchestrator/reviewAdvices";
 import type { EmittedAction } from "@core/session/tools";
+import type { ReviewAdviceRun } from "@core/storage/taskRecordTypes";
 import { seedTask } from "@core/tasks/seedTask";
 import { textOf } from "@shared/cardHeadings";
 import { CRITIQUE_LINE } from "@shared/quietRevision";
+import type { AdvisedQuestion } from "@shared/reviewAdvice";
 import { REVIEW_CAREFULLY_WORDS } from "@shared/vocabulary";
 import { parseDocument } from "htmlparser2";
 import { MOCK_MODEL_ID, MOCK_MODEL_LABEL, MOCK_PROVIDER_ID } from "../e2e/mockModels";
@@ -463,6 +470,85 @@ async function seedSwipeFindingFixture(core: Core): Promise<Record<string, strin
   return { finding: reviewer.title, behind: reviewer.behind.title, ...(await reviewMenu(core)) };
 }
 
+/** Two advised cards for proof pictures: a chart whose recommendation moved to the adviser's new option, and one it agrees with. */
+async function seedAdvicePictures(core: Core): Promise<Record<string, string>> {
+  await clearPhoneCards(core);
+  const actions = [
+    { id: "send", label: "Send my choice", default: true },
+    { id: "later", label: "Decide later" },
+  ];
+  const option = (value: string, words: string, mark = "") =>
+    `<label><input type="radio" name="tide" value="${value}" required${mark}> ${words}</label>`;
+  const row = (value: string, words: string, fast: string, easy: string) =>
+    `<tr data-inf-option="${value}"><td>${words}</td><td data-inf-level="${fast}">${fast} speed</td><td data-inf-level="${easy}">${easy} ease</td></tr>`;
+  const card = (pick: "every" | "winter", added: boolean, chart: boolean) =>
+    `<p>On days with three tides the board posts only the first two.</p><fieldset><legend>What should the board do?</legend>${option("every", "Post every tide", pick === "every" ? " data-inf-recommended" : "")}${option("two", "Leave the first two", " data-inf-current")}${added ? option("winter", "Post the third tide in winter", pick === "winter" ? " data-inf-recommended" : "") : ""}${chart ? `<table data-inf-tradeoff><tr><td></td><th>Ship fast</th><th>User experience</th></tr>${row("every", "Every tide", "low", "medium")}${row("two", "First two", "high", "low")}${added ? row("winter", "Third in winter", "medium", "high") : ""}</table>` : ""}</fieldset>`;
+  const cards = core.services.supervisor;
+  const ids = new Map<string, string>();
+  const raise = (
+    id: string,
+    title: string,
+    before: string,
+    after: string,
+    question: AdvisedQuestion,
+  ) => {
+    const asked = askedQuestions({ title, body: before, actions });
+    const run: ReviewAdviceRun = {
+      reviewerId: "reviewer",
+      version: "one",
+      toldVersion: "one",
+      state: "done",
+      model: "GPT-6.2 Sol",
+      at: Date.now(),
+      toldAt: Date.now(),
+      recommended: recommendedPicksOf(asked),
+      asked,
+      questions: [question],
+    };
+    const drawn = drawnWithAdvice(
+      { title, body: after, actions },
+      { cardId: id, version: "two", run },
+      false,
+    );
+    ids.set(id, cards.addFirstmateCard({ id, title, body: drawn.body, actions }));
+  };
+  raise(
+    "advice-chart",
+    "The tide board skips the evening tide",
+    card("every", false, true),
+    card("winter", true, true),
+    {
+      question: "tide",
+      correct: "partly",
+      evidence: "src/board.ts:40 drops the third tide only in winter.",
+      pick: "winter",
+      new_options: [{ id: "winter", label: "Post the third tide in winter", size: "small" }],
+      why: "It fixes the days the board is wrong and changes nothing else.",
+    },
+  );
+  raise(
+    "advice-agrees",
+    "The tide board posts too few tides",
+    card("every", false, false),
+    card("every", false, false),
+    {
+      question: "tide",
+      correct: "yes",
+      evidence: "src/board.ts:40 drops the third tide.",
+      pick: "every",
+      new_options: [],
+      why: "Every tide matters to a boat waiting at the bar.",
+    },
+  );
+  seededCardIds.set(core, ids);
+  cards.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  cards.cards.flushBroadcast();
+  return {
+    chart: "The tide board skips the evening tide",
+    agrees: "The tide board posts too few tides",
+  };
+}
+
 /** A merge card with Review carefully, worded as the host words it, since this task has no project to name its care (INF-562). */
 async function seedSwipeCarefulFixture(core: Core): Promise<Record<string, string>> {
   await clearPhoneCards(core);
@@ -745,6 +831,7 @@ export async function phoneSwipeCommand(core: Core, route: string): Promise<unkn
   if (route === "POST swipe-stopped-note-fixture") return await seedSwipeStoppedNoteFixture(core);
   if (route === "GET swipe-plan-critique") return swipePlanCritique(core);
   if (route === "POST swipe-finding-fixture") return await seedSwipeFindingFixture(core);
+  if (route === "POST advice-pictures-fixture") return await seedAdvicePictures(core);
   if (route === "GET swipe-finding-advice") return swipeFindingAdvice(core);
   if (route === "POST swipe-careful-fixture") return await seedSwipeCarefulFixture(core);
   if (route === "GET swipe-review-presses") return reviewPresses.get(core) ?? {};
