@@ -843,7 +843,8 @@ Count the total distinct items considered, recommendations taken, items flagged 
 Draw the card with the shared card stylesheet, in this order:
 
 1. Open with one sentence saying what needs the maintainer's picks, then one overview table with a row for every place.
-   Show the number, kind and ask, what makes the choice unclear, what a wrong choice would cost, and the recommendation.
+   Show the item's own number as `#N`, never the row's place in the table,
+   then its kind and ask, what makes the choice unclear, what a wrong choice would cost, and the recommendation.
    Draw no other figure.
 2. Give each place one `<section class="inf-panel" style="margin-bottom: var(--space-3)">`.
    Use the inline margin, never a `<style>` sheet, which lays the card out as a preview.
