@@ -22,8 +22,17 @@ export const ALLOW_MENU = "allow-menu";
  */
 export const ALLOW_LINE = "data-inf-allow-line";
 
+/**
+ * With its whole list of yeses hidden, a card for one secret has nothing left
+ * to hold the space between Everything that was checked and the fine print,
+ * so the fine print takes the list's top margin. A card that lists several
+ * asks has a paragraph above its fine print, which spaces it already.
+ */
+export const ALLOW_LIST_SPACE =
+  ".secret-request details + dl.inf-asks-buttons[aria-label] + p { margin-top:var(--space-4); }";
+
 /** The rule a window that draws the menu adds to the body. */
-export const ALLOW_LINES_HIDDEN = `dl.inf-asks-buttons[class], [${ALLOW_LINE}] { display:none !important; }`;
+export const ALLOW_LINES_HIDDEN = `dl.inf-asks-buttons[class], [${ALLOW_LINE}] { display:none !important; } ${ALLOW_LIST_SPACE}`;
 
 /** Every kind of yes, narrowest first, which is the menu's order. */
 export const ALLOW_KINDS = [
